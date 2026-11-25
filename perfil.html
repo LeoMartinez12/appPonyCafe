@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PonyCafe - Mi Perfil y Pony Puntos</title>
+  <link rel="icon" type="image/jpeg" href="PonyCafe_LOGO.jpg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="app-shell">
+
+  <div class="site-header-bar">
+    <header class="app-header">
+      <div class="brand-wrapper">
+        <a href="index.html" class="brand-home-link">
+          <img src="PonyCafe_LOGO.jpg" alt="PonyCafe" class="brand-logo">
+          <div class="header-titles">
+            <h1 class="site-title">PonyCafe</h1>
+            <p class="site-subtitle">Cafeterías · IT Morelia</p>
+          </div>
+        </a>
+      </div>
+
+      <nav class="header-nav" aria-label="Navegación principal">
+        <a href="index.html" class="header-nav-link">Inicio</a>
+        <a href="catalog.html" class="header-nav-link">Catálogo</a>
+        <a href="cart.html" class="header-nav-link">Mi Carrito</a>
+      </nav>
+
+      <div class="header-actions">
+        <label class="cafeteria-switcher" for="header-cafeteria-select" title="Cambiar cafetería del campus">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <select id="header-cafeteria-select" class="cafeteria-select" aria-label="Cafetería seleccionada">
+            <option value="1">Ponys Cafetería</option>
+          </select>
+        </label>
+        <a href="perfil.html" class="btn-profile-header active" id="header-profile-link">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span id="header-profile-label">Acceder</span>
+        </a>
+        <button type="button" class="btn-track-header" onclick="openTrackModal()">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+          <span>Rastrear</span>
+        </button>
+        <a href="cart.html" class="btn-cart-link cart-badge-target">Carrito · 0</a>
+      </div>
+    </header>
+  </div>
+
+  <main class="app-container">
+
+    <section class="points-rule-banner" aria-label="Equivalencia de Pony Puntos">
+      <div class="points-rule-icon" aria-hidden="true">
+        <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+      <div>
+        <strong class="points-rule-title">Programa Pony Puntos · IT Morelia</strong>
+        <p class="points-rule-copy">Cada $15.00 en compras en efectivo = 1 Pony Punto · 1 Pony Punto = $1.00 en cafetería</p>
+      </div>
+    </section>
+
+    <section id="student-auth-view" class="profile-auth-wrapper">
+      <div class="profile-auth-card">
+        <div class="profile-auth-tabs" role="tablist" aria-label="Acceso de estudiante">
+          <button type="button" class="profile-tab-btn active" data-auth-tab="login" role="tab">Iniciar Sesión</button>
+          <button type="button" class="profile-tab-btn" data-auth-tab="register" role="tab">Activar Cuenta</button>
+        </div>
+
+        <div id="auth-panel-login" class="profile-auth-panel active">
+          <div class="profile-panel-head">
+            <h2 class="section-title">Acceso de Estudiantes</h2>
+            <p class="page-lead">Inicia sesión con tu Número de Control para consultar tus Pony Puntos, tu Beca Alimenticia diaria y tus pedidos.</p>
+          </div>
+
+          <form id="student-login-form" class="profile-form" autocomplete="off">
+            <div class="form-group">
+              <label for="student-login-control">Número de Control</label>
+              <input type="text" id="student-login-control" class="form-control" placeholder="Ej. 22120666" required>
+            </div>
+            <div class="form-group">
+              <label for="student-login-password">Contraseña</label>
+              <input type="password" id="student-login-password" class="form-control" placeholder="Tu contraseña" required>
+            </div>
+            <p id="student-login-error" class="vendor-login-error" role="alert" style="display: none;"></p>
+            <button type="submit" id="btn-student-login" class="btn-checkout">
+              <span>Iniciar Sesión</span>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </form>
+        </div>
+
+        <div id="auth-panel-register" class="profile-auth-panel">
+          <div class="profile-panel-head">
+            <h2 class="section-title">Activar Perfil Institucional</h2>
+            <p class="page-lead">Paso 1: valida tu Número de Control en el padrón del ITM. Paso 2: define tu contraseña.</p>
+          </div>
+
+          <form id="student-validate-form" class="profile-form" autocomplete="off">
+            <div class="form-group">
+              <label for="register-control-input">Paso 1 · Número de Control ITM</label>
+              <div class="ponypay-input-row">
+                <input type="text" id="register-control-input" class="form-control" placeholder="Ej. 22120666" required>
+                <button type="submit" id="btn-validate-control" class="btn-vendor-save">Validar</button>
+              </div>
+            </div>
+          </form>
+
+          <div id="register-validation-box" class="profile-validation-box" style="display: none;"></div>
+
+          <form id="student-register-form" class="profile-form" style="display: none;" autocomplete="off">
+            <div class="form-group">
+              <label for="register-password-input">Paso 2 · Crea tu Contraseña (mínimo 4 caracteres)</label>
+              <input type="password" id="register-password-input" class="form-control" placeholder="Nueva contraseña" minlength="4" required>
+            </div>
+            <div class="form-group">
+              <label for="register-password-confirm">Confirmar Contraseña</label>
+              <input type="password" id="register-password-confirm" class="form-control" placeholder="Repite tu contraseña" minlength="4" required>
+            </div>
+            <p id="student-register-error" class="vendor-login-error" role="alert" style="display: none;"></p>
+            <button type="submit" id="btn-student-register" class="btn-checkout">
+              <span>Activar Mi Perfil</span>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="student-profile-view" class="profile-dashboard" style="display: none;">
+      <div class="profile-hero-header">
+        <div class="profile-identity">
+          <div class="profile-avatar-circle" id="profile-initials">IT</div>
+          <div>
+            <h2 class="page-title" id="profile-student-name">Estudiante ITM</h2>
+            <div class="profile-meta-row">
+              <span class="profile-control-pill" id="profile-student-control">00000000</span>
+              <span class="profile-career-text" id="profile-student-career">Instituto Tecnológico de Morelia</span>
+            </div>
+          </div>
+        </div>
+        <div class="profile-header-actions">
+          <a href="catalog.html" class="btn-primary-action">Hacer un Pedido</a>
+          <button type="button" id="btn-student-logout" class="btn-vendor-logout">Cerrar Sesión</button>
+        </div>
+      </div>
+
+      <div class="profile-stats-grid">
+        <div class="profile-stat-card is-highlight">
+          <span class="stat-label">Saldo Pony Puntos</span>
+          <span class="stat-value tabular" id="profile-points-balance">0 pts</span>
+          <span class="profile-stat-sub" id="profile-points-mxn">Equivale a $0.00 MXN en cafetería</span>
+        </div>
+        <div class="profile-stat-card">
+          <span class="stat-label">Beca Alimenticia Hoy</span>
+          <span class="stat-value" id="profile-beca-status">Sin beca</span>
+          <span class="profile-stat-sub" id="profile-beca-sub">Límite global: 1 aplicación por día</span>
+        </div>
+        <div class="profile-stat-card">
+          <span class="stat-label">Pedidos Realizados</span>
+          <span class="stat-value tabular" id="profile-orders-count">0</span>
+          <span class="profile-stat-sub" id="profile-points-earned-total">0 pts acumulados en compras</span>
+        </div>
+      </div>
+
+      <section class="profile-history-section">
+        <div class="section-header-row">
+          <h3 class="section-title">Mi Historial de Pedidos</h3>
+          <span class="section-subcopy">Haz clic en cualquier folio para consultar el avance en barra.</span>
+        </div>
+        <div id="profile-orders-container">
+          <div class="loading-state">Cargando tus pedidos...</div>
+        </div>
+      </section>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div>
+        <div class="footer-brand-title">PonyCafe · IT Morelia</div>
+        <p class="footer-text">Red oficial de cafeterías del Instituto Tecnológico de Morelia. Tus Pony Puntos y Beca Alimenticia funcionan en las 4 sucursales del campus.</p>
+      </div>
+      <div>
+        <div class="footer-heading">Horario de Cafeterías</div>
+        <ul class="footer-list">
+          <li>Ponys Cafetería: 8:00 AM – 7:00 PM</li>
+          <li>Comedor Tec: 9:00 AM – 5:00 PM</li>
+          <li>Cafetería Admin: 10:00 AM – 5:00 PM</li>
+          <li>Cafetería Pony Plaza: 8:00 AM – 3:00 PM</li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">Portal del Estudiante</div>
+        <ul class="footer-list">
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="catalog.html">Catálogo y Menú</a></li>
+          <li><a href="cart.html">Mi Carrito</a></li>
+          <li><a href="perfil.html">Mi Perfil y Pony Puntos</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom-bar">PonyCafe · Instituto Tecnológico de Morelia · Est. 2026</div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

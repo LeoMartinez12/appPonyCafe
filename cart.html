@@ -3,153 +3,202 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PonyCafe - Carrito POS</title>
+  <title>PonyCafe - Mi Carrito</title>
   <link rel="icon" type="image/jpeg" href="PonyCafe_LOGO.jpg">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body class="app-container">
+<body class="app-shell">
 
-  <header class="app-header">
-    <div class="brand-wrapper">
-      <a href="index.html" class="brand-home-link">
-        <img src="PonyCafe_LOGO.jpg" alt="PonyCafe" class="brand-logo">
-      </a>
-      <div class="header-titles">
-        <h1 class="site-title"><a href="index.html" class="title-link">PonyCafe</a></h1>
-        <p class="site-subtitle">POS Campus Universitario</p>
+  <div class="site-header-bar">
+    <header class="app-header">
+      <div class="brand-wrapper">
+        <a href="index.html" class="brand-home-link">
+          <img src="PonyCafe_LOGO.jpg" alt="PonyCafe" class="brand-logo">
+          <div class="header-titles">
+            <h1 class="site-title">PonyCafe</h1>
+            <p class="site-subtitle">Cafeterías · IT Morelia</p>
+          </div>
+        </a>
       </div>
-    </div>
-    <div class="header-actions">
-      <a href="catalog.html" class="btn-back">← Volver al Catálogo</a>
-      <a href="vendor.html" class="btn-back">👨‍🍳 Vendedor</a>
-    </div>
-  </header>
 
-  <div class="page-header">
-    <div>
-      <span class="badge-order">Punto de Cobro</span>
-      <h2 class="page-title">Carrito de Compras</h2>
-    </div>
-    <span class="order-item-count">0 artículos en la orden</span>
+      <nav class="header-nav" aria-label="Navegación principal">
+        <a href="index.html" class="header-nav-link">Inicio</a>
+        <a href="catalog.html" class="header-nav-link">Catálogo</a>
+        <a href="cart.html" class="header-nav-link active">Mi Carrito</a>
+      </nav>
+
+      <div class="header-actions">
+        <label class="cafeteria-switcher" for="header-cafeteria-select" title="Cambiar cafetería del campus">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <select id="header-cafeteria-select" class="cafeteria-select" aria-label="Cafetería seleccionada">
+            <option value="1">Ponys Cafetería</option>
+          </select>
+        </label>
+        <a href="perfil.html" class="btn-profile-header" id="header-profile-link">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span id="header-profile-label">Acceder</span>
+        </a>
+        <button type="button" class="btn-track-header" onclick="openTrackModal()">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+          <span>Rastrear</span>
+        </button>
+        <a href="catalog.html" class="btn-back">Volver al Catálogo</a>
+      </div>
+    </header>
   </div>
 
-  <main class="cart-layout">
-    <section class="cart-items-section">
-      <div class="loading-state">Cargando carrito...</div>
-    </section>
+  <div class="app-container">
 
-    <section class="summary-section">
-      <div class="summary-panel">
-        <h3 class="summary-title">Resumen de Cuenta</h3>
-
-        <div class="summary-details">
-          <div class="form-group customer-name-group">
-            <label for="client-name-input">Nombre del Alumno / Cliente</label>
-            <input type="text" id="client-name-input" class="form-control" placeholder="Ej. Juan Pérez">
-          </div>
-
-          <div class="delivery-section">
-            <label class="delivery-label">Modalidad de Entrega</label>
-            <div class="delivery-options">
-              <button type="button" class="btn-delivery-option active" data-delivery="INMEDIATA">
-                <span>⚡ Inmediata</span>
-              </button>
-              <button type="button" class="btn-delivery-option" data-delivery="PROGRAMADA">
-                <span>⏰ Programar</span>
-              </button>
-            </div>
-            <div id="scheduled-time-container" class="scheduled-time-container" style="display: none;">
-              <label for="pickup-time-select" class="pickup-time-label">Horario de Recolección en Barra:</label>
-              <select id="pickup-time-select" class="form-control">
-                <option value="07:30">07:30 AM</option>
-                <option value="07:45">07:45 AM</option>
-                <option value="08:00">08:00 AM</option>
-                <option value="08:15">08:15 AM</option>
-                <option value="08:30">08:30 AM</option>
-                <option value="08:45">08:45 AM</option>
-                <option value="09:00">09:00 AM</option>
-                <option value="09:15">09:15 AM</option>
-                <option value="09:30">09:30 AM</option>
-                <option value="09:45">09:45 AM</option>
-                <option value="10:00">10:00 AM</option>
-                <option value="10:30">10:30 AM</option>
-                <option value="11:00">11:00 AM</option>
-                <option value="11:30">11:30 AM</option>
-                <option value="12:00">12:00 PM</option>
-                <option value="12:30">12:30 PM</option>
-                <option value="13:00">01:00 PM</option>
-                <option value="13:30">01:30 PM</option>
-                <option value="14:00">02:00 PM</option>
-                <option value="14:30">02:30 PM</option>
-                <option value="15:00">03:00 PM</option>
-                <option value="15:30">03:30 PM</option>
-                <option value="16:00">04:00 PM</option>
-                <option value="16:30">04:30 PM</option>
-                <option value="17:00">05:00 PM</option>
-                <option value="17:30">05:30 PM</option>
-                <option value="18:00">06:00 PM</option>
-                <option value="18:30">06:30 PM</option>
-                <option value="19:00">07:00 PM</option>
-                <option value="19:30">07:30 PM</option>
-              </select>
-              <span class="delivery-hint">Recoge tu pedido sin hacer fila en barra a la hora indicada.</span>
-            </div>
-          </div>
-
-          <div class="summary-row">
-            <span>Subtotal</span>
-            <span class="summary-value" id="summary-subtotal">$0.00</span>
-          </div>
-
-          <div class="beca-section">
-            <div class="summary-row discount-row">
-              <label class="discount-toggle-label">
-                <input type="checkbox" id="beca-discount-check">
-                <span>Beca Alimenticia (1 por día)</span>
-              </label>
-              <span class="summary-value discount" id="summary-discount">-$0.00</span>
-            </div>
-            <div id="beca-matricula-container" class="beca-matricula-container" style="display: none;">
-              <input type="text" id="beca-matricula-input" placeholder="Matrícula del estudiante..." class="beca-input">
-              <button type="button" id="btn-aplicar-beca" class="btn-beca-apply">Validar</button>
-            </div>
-            <p id="beca-status-text" class="beca-status-text"></p>
-          </div>
-
-          <div class="summary-row total-row">
-            <span class="total-label">Total a Pagar</span>
-            <span class="total-value" id="summary-total">$0.00</span>
-          </div>
-        </div>
-
-        <div class="payment-section">
-          <label class="payment-label">Método de Pago</label>
-          <div class="payment-methods">
-            <button class="btn-payment active">Efectivo</button>
-            <button class="btn-payment">Tarjeta</button>
-            <button class="btn-payment">PonyPay</button>
-          </div>
-          <div id="ponypay-section" class="ponypay-section" style="display: none;">
-            <label class="ponypay-label">Verificación de Cuenta PonyPay</label>
-            <div class="ponypay-input-row">
-              <input type="text" id="ponypay-matricula-input" placeholder="Matrícula para cobro PonyPay..." class="form-control">
-              <button type="button" id="btn-verificar-ponypay" class="btn-vendor-save">Consultar</button>
-            </div>
-            <div id="ponypay-status-box" class="ponypay-status-box" style="display: none;"></div>
-          </div>
-        </div>
-
-        <div class="action-buttons">
-          <button class="btn-checkout">
-            <span>Cobrar y Procesar</span> →
-          </button>
-          <button class="btn-clear">
-            Vaciar Carrito
-          </button>
-        </div>
+    <div class="page-header">
+      <div>
+        <h2 class="page-title">Mi Carrito</h2>
+        <p class="page-lead" id="cart-cafeteria-subtitle">Revisa tus artículos, elige entrega inmediata o programada y realiza tu pedido.</p>
       </div>
-    </section>
-  </main>
+      <span class="order-item-count">0 artículos en la orden</span>
+    </div>
+
+    <main class="cart-layout">
+      <section class="cart-items-section">
+        <div class="loading-state">Cargando carrito...</div>
+      </section>
+
+      <section class="summary-section">
+        <div class="summary-panel">
+          <h3 class="summary-title">Resumen de Cuenta</h3>
+
+          <div class="pickup-branch-banner" id="cart-branch-banner">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <div>
+              <span class="pickup-branch-label">Sucursal de Recolección</span>
+              <strong id="cart-branch-name">Ponys Cafetería</strong>
+            </div>
+          </div>
+
+          <div class="student-session-banner" id="cart-student-banner" style="display: none;">
+            <div class="student-session-top">
+              <strong id="cart-student-name">Estudiante</strong>
+              <span class="student-points-chip" id="cart-student-points">0 pts</span>
+            </div>
+            <span class="student-session-meta" id="cart-student-meta">No. Control · Beca</span>
+          </div>
+
+          <div class="summary-details">
+            <div class="form-group customer-name-group">
+              <label for="client-name-input">Nombre del Alumno / Cliente</label>
+              <input type="text" id="client-name-input" class="form-control" placeholder="Ej. Juan Pérez">
+            </div>
+
+            <div class="delivery-section">
+              <label class="delivery-label">Modalidad de Entrega</label>
+              <div class="delivery-options">
+                <button type="button" class="btn-delivery-option active" data-delivery="INMEDIATA">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  <span>Inmediata</span>
+                </button>
+                <button type="button" class="btn-delivery-option" data-delivery="PROGRAMADA">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+                  <span>Programar</span>
+                </button>
+              </div>
+              <div id="scheduled-time-container" class="scheduled-time-container" style="display: none;">
+                <label for="pickup-time-select" class="pickup-time-label">Horario de Recolección en Barra:</label>
+                <select id="pickup-time-select" class="form-control"></select>
+                <span class="delivery-hint">Horarios disponibles según hora local (mínimo 15 min de preparación).</span>
+              </div>
+            </div>
+
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span class="summary-value" id="summary-subtotal">$0.00</span>
+            </div>
+
+            <div class="beca-section">
+              <div class="summary-row discount-row">
+                <label class="discount-toggle-label">
+                  <input type="checkbox" id="beca-discount-check">
+                  <span>Beca Alimenticia (1 por día)</span>
+                </label>
+                <span class="summary-value discount" id="summary-discount">-$0.00</span>
+              </div>
+              <div id="beca-matricula-container" class="beca-matricula-container" style="display: none;">
+                <input type="text" id="beca-matricula-input" placeholder="Número de Control..." class="beca-input">
+                <button type="button" id="btn-aplicar-beca" class="btn-beca-apply">Validar</button>
+              </div>
+              <p id="beca-status-text" class="beca-status-text"></p>
+            </div>
+
+            <div class="summary-row total-row">
+              <span class="total-label">Total a Pagar</span>
+              <span class="total-value" id="summary-total">$0.00</span>
+            </div>
+          </div>
+
+          <div class="payment-section">
+            <label class="payment-label">Método de Pago</label>
+            <div class="payment-methods payment-methods-2">
+              <button type="button" class="btn-payment active" data-payment="Efectivo">Efectivo</button>
+              <button type="button" class="btn-payment" data-payment="Pony Puntos">Pony Puntos</button>
+            </div>
+
+            <div id="cash-points-section" class="cash-points-section">
+              <div class="cash-points-preview" id="cash-points-preview">Gana 1 Pony Punto por cada $15.00 en compras en efectivo.</div>
+              <div id="guest-control-row" class="ponypay-input-row">
+                <input type="text" id="cash-control-input" placeholder="No. de Control (opcional para sumar puntos)..." class="form-control">
+              </div>
+            </div>
+
+            <div id="ponypuntos-section" class="ponypay-section" style="display: none;">
+              <label class="ponypay-label" for="ponypuntos-control-input">Canje de Pony Puntos (1 pt = $1.00 MXN)</label>
+              <div class="ponypay-input-row">
+                <input type="text" id="ponypuntos-control-input" placeholder="Número de Control..." class="form-control">
+                <button type="button" id="btn-verificar-puntos" class="btn-vendor-save">Consultar</button>
+              </div>
+              <div id="ponypuntos-status-box" class="ponypay-status-box" style="display: none;"></div>
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <button type="button" class="btn-checkout">
+              <span>Realizar Pedido</span>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+            <button type="button" class="btn-clear">
+              Vaciar Carrito
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div>
+        <div class="footer-brand-title">PonyCafe · IT Morelia</div>
+        <p class="footer-text">Red oficial de cafeterías del Instituto Tecnológico de Morelia. Tus Pony Puntos y Beca Alimenticia funcionan en las 4 sucursales del campus.</p>
+      </div>
+      <div>
+        <div class="footer-heading">Horario de Cafeterías</div>
+        <ul class="footer-list">
+          <li>Ponys Cafetería: 8:00 AM – 7:00 PM</li>
+          <li>Comedor Tec: 9:00 AM – 5:00 PM</li>
+          <li>Cafetería Admin: 10:00 AM – 5:00 PM</li>
+          <li>Cafetería Pony Plaza: 8:00 AM – 3:00 PM</li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">Portal del Estudiante</div>
+        <ul class="footer-list">
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="catalog.html">Catálogo y Menú</a></li>
+          <li><a href="catalog.html?especialidades=true">Especialidades</a></li>
+          <li><a href="perfil.html">Mi Perfil y Pony Puntos</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom-bar">PonyCafe · Instituto Tecnológico de Morelia · Est. 2026</div>
+  </footer>
 
   <script src="app.js"></script>
 </body>

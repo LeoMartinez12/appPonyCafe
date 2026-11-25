@@ -2,326 +2,624 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Informe de Estatus - PonyCafe POS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reporte Ejecutivo de Estatus - PonyCafe POS</title>
+  <link rel="icon" type="image/jpeg" href="PonyCafe_LOGO.jpg">
   <style>
-    @page {
-      size: A4 portrait;
-      margin: 12mm 15mm;
+    @import url('https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap');
+
+    :root {
+      --stone-50: #fafaf9;
+      --stone-100: #f5f5f4;
+      --stone-200: #e7e5e4;
+      --stone-300: #d6d3d1;
+      --stone-400: #a8a29e;
+      --stone-500: #78716c;
+      --stone-600: #57534e;
+      --stone-700: #44403c;
+      --stone-800: #292524;
+      --stone-900: #1c1917;
+
+      --amber-50: #fffbeb;
+      --amber-100: #fef3c7;
+      --amber-200: #fde68a;
+      --amber-500: #f59e0b;
+      --amber-800: #92400e;
+      --amber-900: #78350f;
+      --amber-950: #451a03;
+
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+      --red-700: #b91c1c;
+      --white: #ffffff;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-pill: 9999px;
+      --font-display: 'Archivo', 'Segoe UI', system-ui, sans-serif;
+      --font-body: 'Work Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
     }
 
-    * {
+    @page {
+      size: A4 portrait;
+      margin: 12mm 14mm;
+    }
+
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      color: #292524;
-      background-color: #ffffff;
-      line-height: 1.45;
-      font-size: 12.5px;
+      font-family: var(--font-body);
+      background-color: var(--stone-100);
+      color: var(--stone-800);
+      line-height: 1.5;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .page {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 270mm;
-      max-height: 270mm;
-      page-break-after: always;
-      break-after: page;
+    button,
+    a {
+      font-family: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
 
-    .page-last {
-      page-break-after: avoid;
-      break-after: avoid;
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--amber-800);
+      outline-offset: 2px;
     }
 
-    .page-content {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+    .icon {
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      flex-shrink: 0;
+      vertical-align: middle;
     }
 
-    .header {
+    .icon-md {
+      width: 18px;
+      height: 18px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .report-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--stone-50);
+      border-bottom: 1px solid var(--stone-200);
+    }
+
+    .report-toolbar-inner {
+      max-width: 210mm;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 14px;
-      border-bottom: 2px solid #fde68a;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-outline {
+      background-color: var(--white);
+      color: var(--stone-800);
+      border: 1px solid var(--stone-300);
+      padding: 0.48rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-outline:hover {
+      background-color: var(--stone-100);
+      border-color: var(--stone-400);
+      color: var(--amber-950);
+    }
+
+    .btn-primary {
+      background-color: var(--amber-950);
+      color: var(--stone-50);
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--amber-900);
+      color: var(--white);
+    }
+
+    .report-sheets {
+      max-width: 210mm;
+      margin: 1.5rem auto 2.5rem;
+      padding: 0 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .sheet {
+      background-color: var(--white);
+      border: 1px solid var(--stone-200);
+      border-radius: 10px;
+      padding: 1.75rem 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.4rem;
+    }
+
+    .sheet-body {
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--stone-200);
     }
 
     .header-brand {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 0.85rem;
     }
 
     .logo-img {
-      width: 56px;
-      height: 56px;
-      border-radius: 12px;
+      width: 52px;
+      height: 52px;
+      border-radius: 9999px;
       object-fit: cover;
-      border: 1px solid #fde68a;
+      border: 1px solid var(--amber-200);
+      background-color: var(--amber-50);
     }
 
-    .brand-text h1 {
-      font-size: 23px;
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
       font-weight: 800;
-      color: #451a03;
-      letter-spacing: -0.5px;
-      line-height: 1.1;
+      color: var(--amber-950);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      line-height: 1.05;
     }
 
-    .brand-text p {
-      font-size: 11.5px;
-      color: #78716c;
-      font-weight: 600;
+    .brand-subtitle {
+      font-size: 0.8rem;
+      color: var(--stone-600);
+      font-weight: 500;
+      margin-top: 0.15rem;
     }
 
     .header-meta {
       text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.3rem;
     }
 
-    .phase-badge {
-      display: inline-block;
-      background-color: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fde68a;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 20px;
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.24rem 0.65rem;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 3px;
+      letter-spacing: 0.04em;
+    }
+
+    .status-online {
+      background-color: #ecfdf5;
+      color: var(--emerald-700);
+      border: 1px solid #a7f3d0;
+    }
+
+    .status-online::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--emerald-600);
+    }
+
+    .status-local {
+      background-color: var(--amber-50);
+      color: var(--amber-900);
+      border: 1px solid var(--amber-200);
+    }
+
+    .status-local::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--amber-500);
+    }
+
+    .status-static {
+      background-color: var(--stone-100);
+      color: var(--stone-600);
+      border: 1px solid var(--stone-300);
     }
 
     .meta-date {
-      font-size: 11px;
-      color: #a8a29e;
+      font-size: 0.76rem;
+      color: var(--stone-500);
       font-weight: 500;
+      font-variant-numeric: tabular-nums;
     }
 
-    .page2-header {
+    .sheet-running-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #e7e5e4;
-      font-size: 11px;
-      color: #78716c;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--stone-200);
+      font-size: 0.76rem;
+      color: var(--stone-500);
       font-weight: 600;
     }
 
-    .page2-header span:first-child {
-      color: #92400e;
-      font-weight: 700;
+    .sheet-running-header strong {
+      font-family: var(--font-display);
+      color: var(--amber-950);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
-    .section-title {
-      font-size: 15px;
+    .section-heading {
+      font-family: var(--font-display);
+      font-size: 1rem;
       font-weight: 800;
-      color: #78350f;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 8px;
-      padding-bottom: 4px;
-      border-bottom: 1px solid #f5f5f4;
+      color: var(--amber-950);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--stone-200);
+      margin-bottom: 0.75rem;
     }
 
-    .phase-box {
-      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-      border: 1px solid #fde68a;
+    .ledger-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      border: 1px solid var(--stone-200);
       border-radius: 10px;
-      padding: 12px 14px;
+      overflow: hidden;
+      background-color: var(--stone-50);
     }
 
-    .phase-box h3 {
-      font-size: 14.5px;
+    @media (min-width: 640px) {
+      .ledger-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .ledger-cell {
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      border-right: 1px solid var(--stone-200);
+      border-bottom: 1px solid var(--stone-200);
+    }
+
+    .ledger-cell:nth-child(2n) {
+      border-right: none;
+    }
+
+    @media (min-width: 640px) {
+      .ledger-cell {
+        border-bottom: none;
+        border-right: 1px solid var(--stone-200);
+      }
+
+      .ledger-cell:nth-child(2n) {
+        border-right: 1px solid var(--stone-200);
+      }
+
+      .ledger-cell:last-child {
+        border-right: none;
+      }
+    }
+
+    .metric-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--stone-500);
+    }
+
+    .metric-value {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
       font-weight: 800;
-      color: #451a03;
-      margin-bottom: 3px;
+      color: var(--amber-950);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
     }
 
-    .phase-box p {
-      font-size: 11.5px;
-      color: #57534e;
-      line-height: 1.4;
+    .metric-note {
+      font-size: 0.72rem;
+      color: var(--stone-600);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .shift-panel {
+      background-color: var(--amber-50);
+      border: 1px solid var(--amber-200);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .shift-panel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .shift-title {
+      font-family: var(--font-display);
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--amber-950);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .shift-date-label {
+      font-size: 0.74rem;
+      color: var(--amber-900);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .shift-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .shift-chip {
+      background-color: var(--white);
+      border: 1px solid var(--amber-200);
+      color: var(--stone-800);
+      padding: 0.28rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .shift-chip strong {
+      color: var(--amber-950);
+    }
+
+    .phase-summary {
+      background-color: var(--stone-50);
+      border: 1px solid var(--stone-200);
+      border-radius: 10px;
+      padding: 0.95rem 1.1rem;
+    }
+
+    .phase-summary h3 {
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--amber-950);
+      margin-bottom: 0.25rem;
+    }
+
+    .phase-summary p {
+      font-size: 0.84rem;
+      color: var(--stone-700);
+      max-width: 72ch;
     }
 
     .phase-steps {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 8px;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    @media (min-width: 640px) {
+      .phase-steps {
+        grid-template-columns: repeat(3, 1fr);
+      }
     }
 
     .step-card {
-      background-color: #fafaf9;
-      border: 1px solid #e7e5e4;
-      border-radius: 8px;
-      padding: 9px 11px;
+      background-color: var(--white);
+      border: 1px solid var(--stone-200);
+      border-radius: 10px;
+      padding: 0.8rem 0.9rem;
+      break-inside: avoid;
     }
 
-    .step-card.active {
-      background-color: #ffffff;
-      border-color: #f59e0b;
-      box-shadow: 0 2px 4px rgba(245, 158, 11, 0.12);
+    .step-card.is-active {
+      background-color: var(--amber-50);
+      border-color: var(--amber-500);
     }
 
     .step-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 3px;
+      margin-bottom: 0.3rem;
     }
 
-    .step-number {
-      font-size: 9.5px;
+    .step-label {
+      font-size: 0.68rem;
       font-weight: 700;
-      color: #a8a29e;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--stone-500);
+    }
+
+    .step-badge {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 0.14rem 0.5rem;
+      border-radius: 9999px;
       text-transform: uppercase;
     }
 
-    .step-status {
-      font-size: 9px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 8px;
-    }
-
-    .status-done {
+    .badge-done {
       background-color: #ecfdf5;
-      color: #047857;
+      color: var(--emerald-700);
+      border: 1px solid #a7f3d0;
     }
 
-    .status-current {
-      background-color: #fffbeb;
-      color: #b45309;
-      border: 1px solid #fde68a;
+    .badge-current {
+      background-color: var(--amber-950);
+      color: var(--stone-50);
     }
 
-    .status-pending {
-      background-color: #f5f5f4;
-      color: #78716c;
+    .badge-next {
+      background-color: var(--stone-100);
+      color: var(--stone-600);
+      border: 1px solid var(--stone-200);
     }
 
     .step-title {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #1c1917;
-      margin-bottom: 2px;
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--stone-900);
+      margin-bottom: 0.2rem;
     }
 
     .step-desc {
-      font-size: 10.5px;
-      color: #78716c;
-      line-height: 1.3;
+      font-size: 0.78rem;
+      color: var(--stone-600);
+      line-height: 1.4;
     }
 
     .features-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 640px) {
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
 
     .feature-card {
-      background-color: #ffffff;
-      border: 1px solid #e7e5e4;
-      border-radius: 9px;
-      padding: 10px 12px;
+      background-color: var(--white);
+      border: 1px solid var(--stone-200);
+      border-radius: 10px;
+      padding: 0.85rem 0.95rem;
       display: flex;
-      gap: 10px;
+      gap: 0.75rem;
       align-items: flex-start;
+      break-inside: avoid;
     }
 
     .feature-icon {
-      font-size: 20px;
-      background-color: #fffbeb;
-      color: #92400e;
-      width: 38px;
-      height: 38px;
-      min-width: 38px;
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      border-radius: 6px;
+      background-color: var(--stone-100);
+      border: 1px solid var(--stone-200);
+      color: var(--amber-950);
       display: flex;
       align-items: center;
       justify-content: center;
-      border-radius: 8px;
-      border: 1px solid #fde68a;
     }
 
     .feature-text h4 {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #292524;
-      margin-bottom: 2px;
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--stone-900);
+      margin-bottom: 0.2rem;
     }
 
     .feature-text p {
-      font-size: 10.5px;
-      color: #57534e;
-      line-height: 1.35;
-    }
-
-    .usecases-container {
-      background-color: #fafaf9;
-      border: 1px solid #e7e5e4;
-      border-radius: 9px;
-      padding: 12px 14px;
-    }
-
-    .usecases-list {
-      list-style: none;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px 14px;
-    }
-
-    .usecase-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      font-size: 11px;
-      color: #44403c;
-      line-height: 1.35;
-    }
-
-    .check-bullet {
-      color: #047857;
-      font-weight: 800;
-      font-size: 13px;
-      line-height: 1;
-      margin-top: 1px;
+      font-size: 0.78rem;
+      color: var(--stone-600);
+      line-height: 1.42;
     }
 
     .changes-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 11px;
-      background-color: #ffffff;
-      border-radius: 8px;
+      font-size: 0.8rem;
+      border: 1px solid var(--stone-200);
+      border-radius: 10px;
       overflow: hidden;
-      border: 1px solid #e7e5e4;
     }
 
     .changes-table th {
-      background-color: #f5f5f4;
-      color: #57534e;
+      background-color: var(--stone-100);
+      color: var(--stone-600);
       text-align: left;
-      padding: 7px 10px;
-      font-size: 10.5px;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.7rem;
       text-transform: uppercase;
+      letter-spacing: 0.05em;
       font-weight: 700;
-      border-bottom: 1px solid #e7e5e4;
+      border-bottom: 1px solid var(--stone-200);
     }
 
     .changes-table td {
-      padding: 7px 10px;
-      border-bottom: 1px solid #f5f5f4;
+      padding: 0.62rem 0.75rem;
+      border-bottom: 1px solid var(--stone-100);
+      color: var(--stone-700);
       vertical-align: top;
-      line-height: 1.35;
+      line-height: 1.4;
     }
 
     .changes-table tr:last-child td {
@@ -330,292 +628,587 @@
 
     .tag-before {
       display: inline-block;
-      background-color: #fee2e2;
-      color: #991b1b;
-      padding: 1px 5px;
-      border-radius: 4px;
-      font-size: 9.5px;
+      background-color: #fef2f2;
+      color: var(--red-700);
+      border: 1px solid #fecaca;
+      padding: 0.08rem 0.42rem;
+      border-radius: 6px;
+      font-size: 0.68rem;
       font-weight: 700;
+      margin-right: 0.25rem;
     }
 
     .tag-after {
       display: inline-block;
       background-color: #ecfdf5;
-      color: #065f46;
-      padding: 1px 5px;
-      border-radius: 4px;
-      font-size: 9.5px;
-      font-weight: 700;
-    }
-
-    .summary-card {
-      background-color: #451a03;
-      color: #ffffff;
-      border-radius: 9px;
-      padding: 11px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .summary-text h4 {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #fde68a;
-      margin-bottom: 2px;
-    }
-
-    .summary-text p {
-      font-size: 10.5px;
-      color: #f5f5f4;
-      line-height: 1.35;
-    }
-
-    .summary-badge {
-      background-color: #92400e;
-      color: #fffbeb;
-      padding: 5px 10px;
+      color: var(--emerald-700);
+      border: 1px solid #a7f3d0;
+      padding: 0.08rem 0.42rem;
       border-radius: 6px;
-      font-size: 10.5px;
-      font-weight: 800;
-      white-space: nowrap;
-      border: 1px solid #b45309;
+      font-size: 0.68rem;
+      font-weight: 700;
+      margin-right: 0.25rem;
     }
 
-    .footer {
-      padding-top: 8px;
-      border-top: 1px solid #e7e5e4;
+    .executive-callout {
+      background-color: var(--amber-950);
+      color: var(--stone-50);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 10px;
-      color: #a8a29e;
+      gap: 1rem;
+      flex-wrap: wrap;
+      break-inside: avoid;
+    }
+
+    .executive-callout h4 {
+      font-family: var(--font-display);
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--amber-200);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-bottom: 0.2rem;
+    }
+
+    .executive-callout p {
+      font-size: 0.8rem;
+      color: var(--stone-100);
+      max-width: 58ch;
+      line-height: 1.45;
+    }
+
+    .executive-badge {
+      background-color: var(--amber-900);
+      color: var(--amber-100);
+      border: 1px solid var(--amber-800);
+      padding: 0.42rem 0.8rem;
+      border-radius: 6px;
+      font-family: var(--font-display);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .sheet-footer {
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--stone-200);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--stone-500);
+    }
+
+    @media print {
+      body {
+        background-color: var(--white);
+        font-size: 11.5px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .report-sheets {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+        gap: 0;
+      }
+
+      .sheet {
+        border: none;
+        border-radius: 0;
+        padding: 0;
+        min-height: 268mm;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .sheet-last {
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
+      .ledger-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .ledger-cell {
+        border-bottom: none;
+        border-right: 1px solid var(--stone-200);
+      }
+
+      .ledger-cell:last-child {
+        border-right: none;
+      }
+
+      .phase-steps {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
   </style>
 </head>
 <body>
 
-  <div class="page">
-    <div class="page-content">
-      <header class="header">
-        <div class="header-brand">
-          <img src="PonyCafe_LOGO.jpg" alt="Logo PonyCafe" class="logo-img">
-          <div class="brand-text">
-            <h1>PonyCafe POS</h1>
-            <p>Sistema Inteligente de Punto de Venta Universitario</p>
-          </div>
-        </div>
-        <div class="header-meta">
-          <span class="phase-badge">Fase Beta Funcional</span>
-          <div class="meta-date">Reporte Ejecutivo de Estatus - Noviembre 2026</div>
-        </div>
-      </header>
-
-      <section>
-        <h2 class="section-title">1. ¿En qué fase estamos? (Estatus Actual)</h2>
-        <div class="phase-box">
-          <h3>Fase 2: Prototipo Operativo Completo (Fase Beta)</h3>
-          <p>
-            El sistema ha completado con éxito la transición de un diseño visual preliminar a una <strong>aplicación totalmente operativa</strong>. Actualmente permite atender ventas reales: calcula totales automáticamente, aplica descuentos universitarios, procesa múltiples formas de pago y resguarda cada orden permanentemente en su base de datos.
-          </p>
-        </div>
-
-        <div class="phase-steps">
-          <div class="step-card">
-            <div class="step-header">
-              <span class="step-number">Etapa 1</span>
-              <span class="step-status status-done">Completada</span>
-            </div>
-            <div class="step-title">Diseño Visual Inicial</div>
-            <div class="step-desc">Maquetación visual básica de las pantallas de catálogo y carrito de compras.</div>
-          </div>
-
-          <div class="step-card active">
-            <div class="step-header">
-              <span class="step-number">Etapa 2</span>
-              <span class="step-status status-current">Activa (Actual)</span>
-            </div>
-            <div class="step-title">Integración y Base de Datos</div>
-            <div class="step-desc">Conexión con PostgreSQL, lógica de cobro interactiva y métricas en vivo.</div>
-          </div>
-
-          <div class="step-card">
-            <div class="step-header">
-              <span class="step-number">Etapa 3</span>
-              <span class="step-status status-pending">Siguiente Paso</span>
-            </div>
-            <div class="step-title">Piloto en Campus</div>
-            <div class="step-desc">Pruebas en mostrador real con baristas, ticketera física e inventarios.</div>
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <h2 class="section-title">2. ¿Qué funciones tiene el sistema?</h2>
-        <div class="features-grid">
-
-          <div class="feature-card">
-            <div class="feature-icon">☕</div>
-            <div class="feature-text">
-              <h4>Catálogo Dinámico e Inteligente</h4>
-              <p>Muestra el menú organizado por categorías (Café, Panadería, Bebidas, Snacks) con buscador instantáneo por nombre o descripción.</p>
-            </div>
-          </div>
-
-          <div class="feature-card">
-            <div class="feature-icon">🛒</div>
-            <div class="feature-text">
-              <h4>Carrito de Compras Reactivo</h4>
-              <p>Permite agregar productos en un clic, ajustar cantidades (+ / -), eliminar artículos y añadir notas de preparación para cocina.</p>
-            </div>
-          </div>
-
-          <div class="feature-card">
-            <div class="feature-icon">🎓</div>
-            <div class="feature-text">
-              <h4>Beca Alimenticia (1 por día)</h4>
-              <p>Módulo de validación diaria por matrícula para aplicar el beneficio alimenticio institucional (precios finales con IVA ya incluido).</p>
-            </div>
-          </div>
-
-          <div class="feature-card">
-            <div class="feature-icon">💳</div>
-            <div class="feature-text">
-              <h4>Múltiples Métodos de Pago</h4>
-              <p>Opciones de cobro en Efectivo, Tarjeta bancaria y PonyPay (saldo digital universitario), facilitando el flujo rápido en caja.</p>
-            </div>
-          </div>
-
-          <div class="feature-card">
-            <div class="feature-icon">🧾</div>
-            <div class="feature-text">
-              <h4>Ticket Digital Instantáneo</h4>
-              <p>Genera en pantalla un comprobante con folio único (Ej. ORD-8492), fecha, detalle de productos consumidos y total liquidado.</p>
-            </div>
-          </div>
-
-          <div class="feature-card">
-            <div class="feature-icon">📊</div>
-            <div class="feature-text">
-              <h4>Dashboard de Ventas en Vivo</h4>
-              <p>Panel con total de ingresos recaudados, órdenes completadas del día, estado del sistema y tabla de historial de tickets.</p>
-            </div>
-          </div>
-
-        </div>
-      </section>
+  <div class="report-toolbar no-print">
+    <div class="report-toolbar-inner">
+      <div class="toolbar-left">
+        <a href="index.html" class="btn-outline">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span>Volver al Portal</span>
+        </a>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn-outline" id="btn-refresh-report">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          <span>Actualizar Datos</span>
+        </button>
+        <button type="button" class="btn-primary" id="btn-print-report">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>Exportar PDF / Imprimir A4</span>
+        </button>
+      </div>
     </div>
-
-    <footer class="footer">
-      <div>PonyCafe - Sistema POS Campus Universitario</div>
-      <div>Página 1 de 2</div>
-    </footer>
   </div>
 
-  <div class="page page-last">
-    <div class="page-content">
-      <div class="page2-header">
-        <span>PonyCafe POS - Informe de Estatus</span>
-        <span>Noviembre 2026 | Documento Ejecutivo</span>
+  <main class="report-sheets">
+
+    <article class="sheet">
+      <div class="sheet-body">
+        <header class="report-header">
+          <div class="header-brand">
+            <img src="PonyCafe_LOGO.jpg" alt="Logo PonyCafe" class="logo-img">
+            <div>
+              <h1 class="brand-title">PonyCafe POS</h1>
+              <p class="brand-subtitle">Informe Ejecutivo de Estatus · Instituto Tecnológico de Morelia</p>
+            </div>
+          </div>
+          <div class="header-meta">
+            <span id="report-source-pill" class="status-pill status-static">Vista Estática (Respaldo)</span>
+            <div class="meta-date" id="report-timestamp">Actualizado: Respaldo local</div>
+          </div>
+        </header>
+
+        <section aria-label="Indicadores operativos en vivo">
+          <h2 class="section-heading">Indicadores Operativos en Vivo</h2>
+          <div class="ledger-grid">
+            <div class="ledger-cell">
+              <span class="metric-label">Ventas Acumuladas</span>
+              <span class="metric-value" id="kpi-total-sales">$0.00</span>
+              <span class="metric-note" id="kpi-total-orders">0 órdenes válidas</span>
+            </div>
+            <div class="ledger-cell">
+              <span class="metric-label">Venta del Día (Hoy)</span>
+              <span class="metric-value" id="kpi-today-sales">$0.00</span>
+              <span class="metric-note" id="kpi-today-orders">0 órdenes hoy</span>
+            </div>
+            <div class="ledger-cell">
+              <span class="metric-label">Becas Aplicadas Hoy</span>
+              <span class="metric-value" id="kpi-today-becas">0</span>
+              <span class="metric-note" id="kpi-today-discounts">$0.00 en descuentos</span>
+            </div>
+            <div class="ledger-cell">
+              <span class="metric-label">Catálogo Disponible</span>
+              <span class="metric-value" id="kpi-active-products">12</span>
+              <span class="metric-note">Con fotografía de estudio</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="shift-panel" aria-label="Corte diario de turno">
+          <div class="shift-panel-top">
+            <h3 class="shift-title">Resumen de Turno y Métodos de Pago (Hora Local)</h3>
+            <span class="shift-date-label" id="shift-date-badge">Corte diario local</span>
+          </div>
+          <div class="shift-pills" id="shift-modality-pills">
+            <span class="shift-chip">Inmediatas: <strong id="shift-inmediatas">0</strong></span>
+            <span class="shift-chip">Programadas: <strong id="shift-programadas">0</strong></span>
+            <span class="shift-chip">Canceladas: <strong id="shift-canceladas">0</strong></span>
+            <span class="shift-chip" id="shift-methods-summary">Métodos de pago: Sin movimientos registrados hoy</span>
+          </div>
+        </section>
+
+        <section aria-label="Estatus del proyecto">
+          <h2 class="section-heading">Estatus Actual y Hoja de Ruta</h2>
+          <div class="phase-summary">
+            <h3>Sistema Completo Operativo y Rediseño Editorial Finalizado</h3>
+            <p>
+              PonyCafe completó su estabilización de punta a punta entre PostgreSQL, API REST, interfaz cliente y consola de barra, incorporando fotografía cenital uniforme para el catálogo, reglas transaccionales en hora local y sistema de diseño editorial documentado en PRODUCT.md y DESIGN.md.
+            </p>
+          </div>
+
+          <div class="phase-steps">
+            <div class="step-card">
+              <div class="step-header">
+                <span class="step-label">Fase 1</span>
+                <span class="step-badge badge-done">Completada</span>
+              </div>
+              <div class="step-title">Base de Datos y Núcleo POS</div>
+              <div class="step-desc">Esquema relacional idempotente en PostgreSQL, modo fallback en memoria, catálogo y carrito funcional.</div>
+            </div>
+
+            <div class="step-card is-active">
+              <div class="step-header">
+                <span class="step-label">Fase 2</span>
+                <span class="step-badge badge-current">Completada</span>
+              </div>
+              <div class="step-title">Operación Total y Diseño Editorial</div>
+              <div class="step-desc">Beca diaria local, PonyPay, entregas programadas, rastreo por folio, consola barista, fotos de estudio y UI editorial.</div>
+            </div>
+
+            <div class="step-card">
+              <div class="step-header">
+                <span class="step-label">Fase 3</span>
+                <span class="step-badge badge-next">Siguiente Paso</span>
+              </div>
+              <div class="step-title">Piloto en Campus IT Morelia</div>
+              <div class="step-desc">Pruebas de mostrador en hora pico, conexión con impresora térmica 58/80 mm y gestión de recargas PonyPay.</div>
+            </div>
+          </div>
+        </section>
+
+        <section aria-label="Capacidades implementadas">
+          <h2 class="section-heading">Capacidades Actuales del Sistema</h2>
+          <div class="features-grid">
+
+            <div class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
+              </div>
+              <div class="feature-text">
+                <h4>Catálogo Fotográfico y Modificadores</h4>
+                <p>12 fotografías cenitales de estudio, búsqueda instantánea, filtros por categoría, personalización inteligente (leche, temperatura, endulzante, notas por bebida) y respaldo SVG por categoría.</p>
+              </div>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              </div>
+              <div class="feature-text">
+                <h4>Beca Alimenticia con Control Diario Local</h4>
+                <p>Descuento institucional del 20% por matrícula validado en PostgreSQL con bloqueo transaccional FOR UPDATE y límite estricto de 1 uso al día en hora local del campus.</p>
+              </div>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              </div>
+              <div class="feature-text">
+                <h4>Cuenta Universitaria PonyPay</h4>
+                <p>Consulta de saldo en vivo, descuento automático atómico en caja y soporte independiente para combinar matrícula de Beca Alimenticia con matrícula de pago PonyPay, Efectivo o Tarjeta.</p>
+              </div>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+              </div>
+              <div class="feature-text">
+                <h4>Entregas Programadas por Bloque</h4>
+                <p>Recolección en barra sin fila cada 15 minutos (07:30 a 19:30), filtrada dinámicamente contra la hora local actual con mínimo 15 min de preparación y prioridad en cocina.</p>
+              </div>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+              </div>
+              <div class="feature-text">
+                <h4>Rastreo en Vivo por Folio</h4>
+                <p>Ticket digital con folio único (PC-XXXX), consulta desde cualquier vista e indicador visual de 4 etapas (Recibida, Preparando, Lista en Barra y Entregada) más estado de cancelación.</p>
+              </div>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h6"/></svg>
+              </div>
+              <div class="feature-text">
+                <h4>Consola de Barra y Arqueo de Turno</h4>
+                <p>Comandas en tiempo real con notas por vaso, avance/reversión/cancelación segura, CRUD de productos con vista previa de fotografía y corte diario por método de pago excluyendo canceladas.</p>
+              </div>
+            </div>
+
+          </div>
+        </section>
       </div>
 
-      <section>
-        <h2 class="section-title">3. ¿Qué se puede hacer hoy con PonyCafe POS?</h2>
-        <div class="usecases-container">
-          <ul class="usecases-list">
-            <li class="usecase-item">
-              <span class="check-bullet">✓</span>
-              <div><strong>Atención al cliente ultrarrápida:</strong> Tomar pedidos en segundos desde pantallas táctiles o computadoras de mostrador sin retrasar la fila.</div>
-            </li>
-            <li class="usecase-item">
-              <span class="check-bullet">✓</span>
-              <div><strong>Personalización exacta en barra:</strong> Registrar notas como "deslactosada", "sin azúcar" o "para llevar" para evitar errores en preparación.</div>
-            </li>
-            <li class="usecase-item">
-              <span class="check-bullet">✓</span>
-              <div><strong>Corte de caja sin esfuerzo:</strong> Conocer en cualquier momento cuánto dinero ha ingresado hoy sin necesidad de sumar tickets a mano.</div>
-            </li>
-            <li class="usecase-item">
-              <span class="check-bullet">✓</span>
-              <div><strong>Seguridad total de información:</strong> Cada venta se guarda de inmediato; si se apaga la computadora, los datos continúan respaldados.</div>
-            </li>
-          </ul>
-        </div>
-      </section>
+      <footer class="sheet-footer">
+        <span>PonyCafe POS · Instituto Tecnológico de Morelia</span>
+        <span>Página 1 de 2</span>
+      </footer>
+    </article>
 
-      <section>
-        <h2 class="section-title">4. ¿Qué cambios y mejoras se realizaron recientemente?</h2>
-        <table class="changes-table">
-          <thead>
-            <tr>
-              <th style="width: 28%;">Área</th>
-              <th style="width: 36%;">Antes</th>
-              <th style="width: 36%;">Ahora (Mejorado)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Persistencia de Ventas</strong></td>
-              <td><span class="tag-before">Sin memoria</span> Las órdenes se perdían al cerrar el navegador o reiniciar.</td>
-              <td><span class="tag-after">Base de Datos PostgreSQL</span> Almacenamiento formal e histórico de productos, órdenes y clientes.</td>
-            </tr>
-            <tr>
-              <td><strong>Pantalla de Inicio</strong></td>
-              <td><span class="tag-before">Página en blanco</span> No existía ningún contenido ni métricas en la portada.</td>
-              <td><span class="tag-after">Dashboard de Control</span> Panel con métricas en tiempo real, ventas acumuladas y accesos rápidos.</td>
-            </tr>
-            <tr>
-              <td><strong>Navegación del Menú</strong></td>
-              <td><span class="tag-before">Listado rígido</span> Sin filtros funcionales ni posibilidad de buscar artículos.</td>
-              <td><span class="tag-after">Buscador y Categorías</span> Filtros instantáneos por categoría y barra de búsqueda predictiva.</td>
-            </tr>
-            <tr>
-              <td><strong>Caja y Liquidación</strong></td>
-              <td><span class="tag-before">Simulación</span> Botones decorativos sin procesamiento ni folios.</td>
-              <td><span class="tag-after">Cobro Completo</span> Elección de pago, beca alimenticia diaria (1 uso/día) y ticket digital sin recargos de IVA.</td>
-            </tr>
-            <tr>
-              <td><strong>Identidad Visual</strong></td>
-              <td><span class="tag-before">Básica</span> Estilos visuales genéricos y poco adaptados a pantallas.</td>
-              <td><span class="tag-after">Paleta PonyCafe</span> Diseño cálido (ámbar y café), avisos toast y vista responsiva.</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-
-      <section>
-        <h2 class="section-title">5. Conclusión y Próximos Pasos</h2>
-        <div class="summary-card">
-          <div class="summary-text">
-            <h4>Conclusión Ejecutiva del Proyecto</h4>
-            <p>PonyCafe POS se encuentra en un estado funcional sólido, moderno y confiable. El sistema está 100% listo para implementarse en pruebas piloto en cafetería o mostrador.</p>
-          </div>
-          <div class="summary-badge">Listo para Pruebas Piloto</div>
+    <article class="sheet sheet-last">
+      <div class="sheet-body">
+        <div class="sheet-running-header">
+          <strong>PonyCafe POS · Informe de Estatus</strong>
+          <span>Arquitectura, Evolución y Próximos Pasos</span>
         </div>
 
-        <div class="phase-steps" style="margin-top: 10px;">
-          <div class="step-card">
-            <div class="step-title">1. Pruebas de Campo</div>
-            <div class="step-desc">Validar el uso diario con cajeros y baristas en horas pico de receso.</div>
-          </div>
-          <div class="step-card">
-            <div class="step-title">2. Impresión Física</div>
-            <div class="step-desc">Conexión con impresora térmica de 58mm/80mm para tickets en papel.</div>
-          </div>
-          <div class="step-card">
-            <div class="step-title">3. Control de Stock</div>
-            <div class="step-desc">Descuento automático de inventario por cada café o postre vendido.</div>
-          </div>
-        </div>
-      </section>
-    </div>
+        <section aria-label="Evolución técnica y visual">
+          <h2 class="section-heading">Evolución Técnica y Visual Realizada</h2>
+          <table class="changes-table">
+            <thead>
+              <tr>
+                <th style="width: 24%;">Área</th>
+                <th style="width: 36%;">Estado Previo</th>
+                <th style="width: 40%;">Implementación Actual</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Base de Datos y Migraciones</strong></td>
+                <td><span class="tag-before">Duplicados</span> Re-ejecutar <code>init-db</code> duplicaba productos semilla y carecía de campo de imagen.</td>
+                <td><span class="tag-after">Idempotente</span> Inserciones con <code>WHERE NOT EXISTS</code>, columna <code>imagen_url</code> y paridad total entre PostgreSQL y modo fallback.</td>
+              </tr>
+              <tr>
+                <td><strong>Beca, PonyPay y Horarios</strong></td>
+                <td><span class="tag-before">UTC / Bloqueo</span> Checkbox de beca se cerraba solo, validación en UTC y horarios pasados seleccionables.</td>
+                <td><span class="tag-after">Hora Local</span> Validación diaria local, matrículas separadas Beca/PonyPay con bloqueo <code>FOR UPDATE</code> y bloques futuros dinámicos.</td>
+              </tr>
+              <tr>
+                <td><strong>Personalización y Barra</strong></td>
+                <td><span class="tag-before">Notas ocultas</span> Las instrucciones por bebida no se mostraban en cocina y faltaba reversión/cancelación.</td>
+                <td><span class="tag-after">Comandas Completas</span> Notas individuales visibles en barra, ticket y rastreo; botones de avance, reversión y cancelación auditada.</td>
+              </tr>
+              <tr>
+                <td><strong>Arqueo y Seguridad API</strong></td>
+                <td><span class="tag-before">Histórico mixto</span> El arqueo sumaba todas las fechas (límite 60) y la API aceptaba estados arbitrarios.</td>
+                <td><span class="tag-after">Corte Diario</span> Endpoint <code>/api/vendor/shift-summary</code> en hora local excluyendo canceladas, lista blanca de estados y códigos HTTP 400/404.</td>
+              </tr>
+              <tr>
+                <td><strong>Sistema Visual Editorial</strong></td>
+                <td><span class="tag-before">Sin fotos</span> Tarjetas de texto plano con emojis, colisiones de CSS en modales y sin guía documentada.</td>
+                <td><span class="tag-after">Impeccable</span> 12 fotos cenitales de estudio, tipografía <code>Archivo</code> + <code>Work Sans</code>, iconos SVG, paleta piedra/ámbar intacta y <code>DESIGN.md</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
 
-    <footer class="footer">
-      <div>PonyCafe - Sistema POS Campus Universitario</div>
-      <div>Página 2 de 2</div>
-    </footer>
-  </div>
+        <section aria-label="Arquitectura y accesos del sistema">
+          <h2 class="section-heading">Superficies Activas del Sistema</h2>
+          <div class="features-grid">
+            <div class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              </div>
+              <div class="feature-text">
+                <h4>Portada Editorial (index.html)</h4>
+                <p>Hero con búsqueda directa al menú, cinta de especialidades, barra de indicadores en vivo, 4 accesos equilibrados e historial de órdenes recientes con rastreo en un clic.</p>
+              </div>
+            </div>
 
+            <div class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              </div>
+              <div class="feature-text">
+                <h4>Catálogo y Caja (catalog.html · cart.html)</h4>
+                <p>Tarjetas con fotografía circular superior y barra precio + acción; flujo de cobro rápido en modo Operate con preservación de notas, Beca, PonyPay y ticket digital.</p>
+              </div>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              </div>
+              <div class="feature-text">
+                <h4>Consola Barista (vendor.html)</h4>
+                <p>Operación de comandas con actualización cada 6 s, control de disponibilidad en un toque, alta/edición de productos con vista previa de imagen y arqueo de turno.</p>
+              </div>
+            </div>
+
+            <div class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              </div>
+              <div class="feature-text">
+                <h4>Documentación Viva (PRODUCT.md · DESIGN.md)</h4>
+                <p>Especificación del producto, tokens normativos de color/tipografía y este reporte ejecutivo con métricas en vivo y salida limpia en formato A4.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section aria-label="Conclusión y siguientes pasos">
+          <h2 class="section-heading">Conclusión y Próximos Pasos</h2>
+          <div class="executive-callout">
+            <div>
+              <h4>Listo para Despliegue Piloto en Mostrador</h4>
+              <p>PonyCafe POS cuenta con backend transaccional verificado, reglas diarias en hora local, catálogo fotográfico completo y consola barista operativa. El sistema está listo para iniciar pruebas piloto en cafetería.</p>
+            </div>
+            <span class="executive-badge">Listo para Piloto</span>
+          </div>
+
+          <div class="phase-steps">
+            <div class="step-card">
+              <div class="step-title">Pruebas de Hora Pico</div>
+              <div class="step-desc">Validar tiempos de atención con cajeros y baristas en cambios de clase y entregas programadas.</div>
+            </div>
+            <div class="step-card">
+              <div class="step-title">Impresión Térmica</div>
+              <div class="step-desc">Integrar salida directa para impresora térmica de 58 mm / 80 mm desde el modal de ticket.</div>
+            </div>
+            <div class="step-card">
+              <div class="step-title">Recargas e Inventario</div>
+              <div class="step-desc">Módulo administrativo para recargas de saldo PonyPay y alertas automáticas de insumos bajos.</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="sheet-footer">
+        <span>PonyCafe POS · Instituto Tecnológico de Morelia</span>
+        <span>Página 2 de 2</span>
+      </footer>
+    </article>
+
+  </main>
+
+  <script>
+    const FALLBACK_STATS = {
+      total_ordenes: 0,
+      total_ventas: '0.00',
+      total_productos: 12,
+      postgres_conectado: false
+    };
+
+    const FALLBACK_SHIFT = {
+      fecha: new Date().toLocaleDateString('sv-SE'),
+      total_ordenes: 0,
+      total_ventas: '0.00',
+      total_descuentos: '0.00',
+      total_becas: 0,
+      ordenes_canceladas: 0,
+      ordenes_programadas: 0,
+      ordenes_inmediatas: 0,
+      metodos: []
+    };
+
+    function applyReportData(stats, shift, liveConnected) {
+      const sourcePill = document.getElementById('report-source-pill');
+      const timestampEl = document.getElementById('report-timestamp');
+      const nowLabel = new Date().toLocaleString([], {
+        year: 'numeric',
+        month: 'short',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      if (sourcePill) {
+        if (!liveConnected) {
+          sourcePill.textContent = 'Vista Estática (Respaldo)';
+          sourcePill.className = 'status-pill status-static';
+        } else if (stats.postgres_conectado) {
+          sourcePill.textContent = 'PostgreSQL En Vivo';
+          sourcePill.className = 'status-pill status-online';
+        } else {
+          sourcePill.textContent = 'Servidor Local En Vivo';
+          sourcePill.className = 'status-pill status-local';
+        }
+      }
+
+      if (timestampEl) {
+        timestampEl.textContent = liveConnected
+          ? `Sincronizado: ${nowLabel}`
+          : `Respaldo estático · ${nowLabel}`;
+      }
+
+      const totalSalesEl = document.getElementById('kpi-total-sales');
+      const totalOrdersEl = document.getElementById('kpi-total-orders');
+      const todaySalesEl = document.getElementById('kpi-today-sales');
+      const todayOrdersEl = document.getElementById('kpi-today-orders');
+      const todayBecasEl = document.getElementById('kpi-today-becas');
+      const todayDiscountsEl = document.getElementById('kpi-today-discounts');
+      const activeProdsEl = document.getElementById('kpi-active-products');
+      const shiftDateEl = document.getElementById('shift-date-badge');
+      const inmEl = document.getElementById('shift-inmediatas');
+      const progEl = document.getElementById('shift-programadas');
+      const cancEl = document.getElementById('shift-canceladas');
+      const methodsEl = document.getElementById('shift-methods-summary');
+
+      if (totalSalesEl) totalSalesEl.textContent = `$${stats.total_ventas}`;
+      if (totalOrdersEl) totalOrdersEl.textContent = `${stats.total_ordenes} ${stats.total_ordenes === 1 ? 'orden válida' : 'órdenes válidas'}`;
+      if (todaySalesEl) todaySalesEl.textContent = `$${shift.total_ventas}`;
+      if (todayOrdersEl) todayOrdersEl.textContent = `${shift.total_ordenes} ${shift.total_ordenes === 1 ? 'orden hoy' : 'órdenes hoy'}`;
+      if (todayBecasEl) todayBecasEl.textContent = shift.total_becas;
+      if (todayDiscountsEl) todayDiscountsEl.textContent = `$${shift.total_descuentos} en descuentos`;
+      if (activeProdsEl) activeProdsEl.textContent = stats.total_productos;
+
+      if (shiftDateEl) {
+        shiftDateEl.textContent = `Corte local: ${shift.fecha}`;
+      }
+      if (inmEl) inmEl.textContent = shift.ordenes_inmediatas;
+      if (progEl) progEl.textContent = shift.ordenes_programadas;
+      if (cancEl) cancEl.textContent = shift.ordenes_canceladas;
+
+      if (methodsEl) {
+        const list = Array.isArray(shift.metodos) ? shift.metodos : [];
+        if (list.length === 0) {
+          methodsEl.textContent = 'Métodos de pago hoy: Sin movimientos registrados';
+        } else {
+          const formatted = list.map(m => `${m.metodo}: $${m.total} (${m.count})`).join(' · ');
+          methodsEl.textContent = `Métodos hoy: ${formatted}`;
+        }
+      }
+    }
+
+    async function loadLiveReport() {
+      const refreshBtn = document.getElementById('btn-refresh-report');
+      if (refreshBtn) refreshBtn.disabled = true;
+
+      try {
+        const [statsRes, shiftRes] = await Promise.all([
+          fetch('/api/stats'),
+          fetch('/api/shift-summary')
+        ]);
+
+        if (!statsRes.ok || !shiftRes.ok) {
+          throw new Error('API no disponible');
+        }
+
+        const [stats, shift] = await Promise.all([
+          statsRes.json(),
+          shiftRes.json()
+        ]);
+
+        applyReportData(stats, shift, true);
+      } catch {
+        applyReportData(FALLBACK_STATS, FALLBACK_SHIFT, false);
+      } finally {
+        if (refreshBtn) refreshBtn.disabled = false;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const printBtn = document.getElementById('btn-print-report');
+      if (printBtn) {
+        printBtn.addEventListener('click', () => window.print());
+      }
+
+      const refreshBtn = document.getElementById('btn-refresh-report');
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', loadLiveReport);
+      }
+
+      loadLiveReport();
+    });
+  </script>
 </body>
 </html>

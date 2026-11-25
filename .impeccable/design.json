@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-25T19:41:00Z",
+  "title": "Design System: PonyCafe POS",
+  "extensions": {
+    "colorMeta": {
+      "espresso-roast": {
+        "role": "primary",
+        "displayName": "Espresso Roast",
+        "canonical": "#451a03",
+        "tonalRamp": ["#240c01", "#451a03", "#78350f", "#92400e", "#b45309", "#f59e0b", "#fde68a", "#fffbeb"]
+      },
+      "stone-canvas": {
+        "role": "neutral",
+        "displayName": "Stone Canvas",
+        "canonical": "#fafaf9",
+        "tonalRamp": ["#1c1917", "#292524", "#44403c", "#57534e", "#78716c", "#d6d3d1", "#e7e5e4", "#fafaf9"]
+      },
+      "emerald-action": {
+        "role": "accent",
+        "displayName": "Emerald Action",
+        "canonical": "#047857",
+        "tonalRamp": ["#065f46", "#047857", "#059669", "#6ee7b7", "#a7f3d0", "#d1fae5", "#ecfdf5"]
+      },
+      "status-alert": {
+        "role": "semantic",
+        "displayName": "Status Alert",
+        "canonical": "#b91c1c",
+        "tonalRamp": ["#b91c1c", "#dc2626", "#ef4444", "#fecaca", "#fee2e2", "#fef2f2"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display Editorial", "purpose": "Hero headline en portada." },
+      "headline": { "displayName": "Page Headline", "purpose": "Títulos de sección y pantalla." },
+      "body": { "displayName": "UI Body", "purpose": "Lectura general, formularios y comandas." }
+    },
+    "shadows": [
+      { "name": "photo", "value": "0 12px 24px -8px rgba(69, 26, 3, 0.22)", "purpose": "Fotografía circular flotante en tarjetas de catálogo." },
+      { "name": "modal", "value": "0 24px 48px -12px rgba(28, 25, 23, 0.28)", "purpose": "Elevación de diálogos modales." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Transiciones rápidas de estado (180ms)." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal de navegación o confirmación en barra y vitrina.",
+      "html": "<button class=\"ds-btn-primary\">Explorar Menú</button>",
+      "css": ".ds-btn-primary { background: var(--emerald-700, #047857); color: #ffffff; padding: 0.68rem 1.35rem; border-radius: 6px; border: none; font-weight: 700; font-size: 0.86rem; cursor: pointer; transition: background-color 0.18s; } .ds-btn-primary:hover { background: var(--emerald-800, #065f46); } .ds-btn-primary:focus-visible { outline: 2px solid #92400e; outline-offset: 2px; }"
+    },
+    {
+      "name": "Split Price Action Bar",
+      "kind": "custom",
+      "refersTo": "card-surface",
+      "description": "Barra inferior característica del catálogo que une precio tabular y botón de agregar.",
+      "html": "<div class=\"ds-price-bar\"><span class=\"ds-price\">$45.00</span><button class=\"ds-add\" aria-label=\"Agregar\">+</button></div>",
+      "css": ".ds-price-bar { display: inline-flex; align-items: stretch; border: 1px solid #d6d3d1; border-radius: 6px; overflow: hidden; background: #fafaf9; min-width: 180px; } .ds-price { flex: 1; padding: 0.52rem 0.75rem; font-weight: 800; color: #451a03; font-variant-numeric: tabular-nums; } .ds-add { background: #047857; color: #ffffff; border: none; padding: 0.52rem 0.9rem; font-weight: 700; cursor: pointer; } .ds-add:hover { background: #065f46; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La Barra Editorial del Campus",
+    "overview": "PonyCafe une una vitrina editorial de cafetería de especialidad en portada y catálogo con una consola operativa limpia en caja y barra, conservando estrictamente la paleta piedra y ámbar institucional.",
+    "keyCharacteristics": [
+      "Paleta cálida institucional estricta (--stone-* y --amber-*)",
+      "Fotografía cenital circular de producto sobre tarjeta plana",
+      "Barra inferior dividida precio + botón de agregar",
+      "Separación clara entre vitrina editorial y modo Operate"
+    ],
+    "rules": [
+      { "name": "The Single-Palette Rule", "body": "Toda superficie estructural usa --stone-* y --amber-*; --emerald-700/--emerald-800 se reservan exclusivamente a botones de acción primaria y estados positivos, y --red-* a alertas.", "section": "colors" },
+      { "name": "The Tabular Figures Rule", "body": "Precios, folios, reloj y contadores usan font-variant-numeric: tabular-nums.", "section": "typography" },
+      { "name": "The One-Elevation Rule", "body": "Tarjetas planas con borde de 1px sin sombra difusa en reposo.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do usar iconos SVG inline consistentes de trazo 1.75px-2px.",
+      "Do aplicar font-variant-numeric: tabular-nums en montos y folios.",
+      "Do mantener respaldo visual por categoría cuando falte fotografía."
+    ],
+    "donts": [
+      "Don't usar emojis como iconos de interfaz ni etiquetas kicker encima de encabezados.",
+      "Don't agregar bordes laterales gruesos (>1px) ni mezclar sombra difusa con borde en tarjetas planas.",
+      "Don't introducir colores fuera de --stone-* y --amber-* salvo estados operativos."
+    ]
+  }
+}

@@ -3,48 +3,108 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PonyCafe - Catálogo POS</title>
+  <title>PonyCafe - Menú y Catálogo</title>
   <link rel="icon" type="image/jpeg" href="PonyCafe_LOGO.jpg">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body class="app-container">
+<body class="app-shell">
 
-  <header class="app-header">
-    <div class="brand-wrapper">
-      <a href="index.html" class="brand-home-link">
-        <img src="PonyCafe_LOGO.jpg" alt="PonyCafe" class="brand-logo">
-      </a>
-      <div class="header-titles">
-        <h1 class="site-title"><a href="index.html" class="title-link">PonyCafe</a></h1>
-        <p class="site-subtitle">POS Campus Universitario</p>
+  <div class="site-header-bar">
+    <header class="app-header">
+      <div class="brand-wrapper">
+        <a href="index.html" class="brand-home-link">
+          <img src="PonyCafe_LOGO.jpg" alt="PonyCafe" class="brand-logo">
+          <div class="header-titles">
+            <h1 class="site-title">PonyCafe</h1>
+            <p class="site-subtitle">Cafeterías · IT Morelia</p>
+          </div>
+        </a>
+      </div>
+
+      <nav class="header-nav" aria-label="Navegación principal">
+        <a href="index.html" class="header-nav-link">Inicio</a>
+        <a href="catalog.html" class="header-nav-link active">Catálogo</a>
+        <a href="cart.html" class="header-nav-link">Mi Carrito</a>
+      </nav>
+
+      <div class="header-actions">
+        <label class="cafeteria-switcher" for="header-cafeteria-select" title="Cambiar cafetería del campus">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <select id="header-cafeteria-select" class="cafeteria-select" aria-label="Cafetería seleccionada">
+            <option value="1">Ponys Cafetería</option>
+          </select>
+        </label>
+        <a href="perfil.html" class="btn-profile-header" id="header-profile-link">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span id="header-profile-label">Acceder</span>
+        </a>
+        <button type="button" class="btn-track-header" onclick="openTrackModal()">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+          <span>Rastrear</span>
+        </button>
+        <a href="cart.html" class="btn-cart-link cart-badge-target">Carrito · 0</a>
+      </div>
+    </header>
+  </div>
+
+  <div class="app-container">
+
+    <section class="catalog-hero-bar">
+      <div>
+        <h2 class="page-title" id="catalog-page-title">Menú · Ponys Cafetería</h2>
+        <p class="page-lead" id="catalog-page-subtitle">Personaliza leche, temperatura, endulzante o notas de barra.</p>
+      </div>
+      <div class="search-wrapper">
+        <span class="search-icon" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+        </span>
+        <input type="text" id="catalog-search" class="search-input" placeholder="Buscar por nombre o ingrediente...">
+      </div>
+    </section>
+
+    <div class="catalog-controls-row">
+      <nav class="category-nav" aria-label="Categorías del menú">
+        <button type="button" class="btn-category active" data-category="todos">Todos</button>
+        <button type="button" class="btn-category" data-category="especialidades">Especialidades</button>
+        <button type="button" class="btn-category" data-category="cafe">Café</button>
+        <button type="button" class="btn-category" data-category="panaderia">Panadería</button>
+        <button type="button" class="btn-category" data-category="bebidas">Bebidas</button>
+        <button type="button" class="btn-category" data-category="snacks">Snacks</button>
+      </nav>
+    </div>
+
+    <main class="product-grid">
+      <div class="loading-state">Cargando menú de PonyCafe...</div>
+    </main>
+
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div>
+        <div class="footer-brand-title">PonyCafe · IT Morelia</div>
+        <p class="footer-text">Menú fresco preparado al momento en cada cafetería del campus. Todos los precios incluyen IVA.</p>
+      </div>
+      <div>
+        <div class="footer-heading">Horario de Cafeterías</div>
+        <ul class="footer-list">
+          <li>Ponys Cafetería: 8:00 AM – 7:00 PM</li>
+          <li>Comedor Tec: 9:00 AM – 5:00 PM</li>
+          <li>Cafetería Admin: 10:00 AM – 5:00 PM</li>
+          <li>Cafetería Pony Plaza: 8:00 AM – 3:00 PM</li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">Navegación</div>
+        <ul class="footer-list">
+          <li><a href="index.html">Inicio</a></li>
+          <li><a href="cart.html">Mi Carrito</a></li>
+          <li><a href="perfil.html">Mi Perfil y Pony Puntos</a></li>
+        </ul>
       </div>
     </div>
-    <div class="header-actions">
-      <a href="index.html" class="btn-back">← Inicio</a>
-      <button type="button" class="btn-track-header" onclick="openTrackModal()">🔍 Rastrear</button>
-      <a href="vendor.html" class="btn-back">👨‍🍳 Vendedor</a>
-      <a href="cart.html" class="btn-cart-link cart-badge-target">🛒 0 items</a>
-    </div>
-  </header>
-
-  <section class="toolbar-section">
-    <div class="search-wrapper">
-      <span class="search-icon">🔍</span>
-      <input type="text" id="catalog-search" class="search-input" placeholder="Buscar por nombre o descripción...">
-    </div>
-  </section>
-
-  <nav class="category-nav">
-    <button class="btn-category active" data-category="todos">Todos</button>
-    <button class="btn-category" data-category="cafe">Café</button>
-    <button class="btn-category" data-category="panaderia">Panadería</button>
-    <button class="btn-category" data-category="bebidas">Bebidas</button>
-    <button class="btn-category" data-category="snacks">Snacks</button>
-  </nav>
-
-  <main class="product-grid">
-    <div class="loading-state">Cargando menú de PonyCafe...</div>
-  </main>
+    <div class="footer-bottom-bar">PonyCafe · Instituto Tecnológico de Morelia · Est. 2026</div>
+  </footer>
 
   <div id="customize-modal" class="modal-backdrop">
     <div class="modal-box modal-customize-box">
@@ -53,13 +113,13 @@
           <h3 id="customize-modal-title" class="modal-title">Personalizar Producto</h3>
           <span id="customize-modal-category" class="badge badge-cafe">Café</span>
         </div>
-        <button type="button" class="btn-close-modal" onclick="closeCustomizeModal()">&times;</button>
+        <button type="button" class="btn-close-modal" onclick="closeCustomizeModal()" aria-label="Cerrar">&times;</button>
       </div>
       <div class="modal-body">
         <p id="customize-modal-desc" class="customize-desc"></p>
 
         <div id="custom-milk-section" class="custom-group">
-          <label class="custom-group-title">🥛 Tipo de Leche</label>
+          <label class="custom-group-title">Tipo de Leche</label>
           <div class="custom-chip-grid">
             <button type="button" class="btn-custom-chip active" data-group="milk" data-val="Leche Entera" data-cost="0">Entera</button>
             <button type="button" class="btn-custom-chip" data-group="milk" data-val="Leche Deslactosada" data-cost="0">Deslactosada</button>
@@ -70,16 +130,16 @@
         </div>
 
         <div id="custom-temp-section" class="custom-group">
-          <label class="custom-group-title">🌡️ Temperatura</label>
+          <label class="custom-group-title">Temperatura</label>
           <div class="custom-chip-grid">
-            <button type="button" class="btn-custom-chip active" data-group="temp" data-val="Caliente" data-cost="0">🔥 Caliente</button>
-            <button type="button" class="btn-custom-chip" data-group="temp" data-val="Frío con Hielo" data-cost="0">🧊 Con Hielo</button>
-            <button type="button" class="btn-custom-chip" data-group="temp" data-val="Frappé" data-cost="5">🥤 Frappé (+$5)</button>
+            <button type="button" class="btn-custom-chip active" data-group="temp" data-val="Caliente" data-cost="0">Caliente</button>
+            <button type="button" class="btn-custom-chip" data-group="temp" data-val="Frío con Hielo" data-cost="0">Con Hielo</button>
+            <button type="button" class="btn-custom-chip" data-group="temp" data-val="Frappé" data-cost="5">Frappé (+$5)</button>
           </div>
         </div>
 
         <div id="custom-sweet-section" class="custom-group">
-          <label class="custom-group-title">🍯 Endulzante / Extras</label>
+          <label class="custom-group-title">Endulzante y Extras</label>
           <div class="custom-chip-grid">
             <button type="button" class="btn-custom-chip active" data-group="sweet" data-val="Endulzante Regular" data-cost="0">Regular</button>
             <button type="button" class="btn-custom-chip" data-group="sweet" data-val="Sin Azúcar" data-cost="0">Sin Azúcar</button>
@@ -89,22 +149,22 @@
         </div>
 
         <div class="custom-group">
-          <label for="custom-special-notes" class="custom-group-title">📝 Notas Especiales para Barra</label>
-          <input type="text" id="custom-special-notes" class="form-control" placeholder="Ej. Poco dulce, en vaso térmico, doble shot...">
+          <label for="custom-special-notes" class="custom-group-title">Notas Especiales para Barra</label>
+          <input type="text" id="custom-special-notes" class="form-control" placeholder="Ej. Poco dulce, vaso térmico, doble shot...">
         </div>
 
         <div class="custom-quantity-row">
-          <span class="custom-qty-label">Cantidad a solicitar:</span>
+          <span class="custom-qty-label">Cantidad</span>
           <div class="quantity-control">
-            <button type="button" class="btn-qty" id="btn-custom-qty-minus">-</button>
+            <button type="button" class="btn-qty" id="btn-custom-qty-minus" aria-label="Reducir cantidad">-</button>
             <span id="custom-qty-val" class="qty-display">1</span>
-            <button type="button" class="btn-qty" id="btn-custom-qty-plus">+</button>
+            <button type="button" class="btn-qty" id="btn-custom-qty-plus" aria-label="Aumentar cantidad">+</button>
           </div>
         </div>
       </div>
       <div class="modal-footer custom-modal-footer">
         <div class="custom-price-display">
-          <span>Total:</span>
+          <span>Total</span>
           <strong id="custom-modal-total-price">$0.00</strong>
         </div>
         <button type="button" id="btn-confirm-add-custom" class="btn-primary-action">Añadir a la Orden</button>

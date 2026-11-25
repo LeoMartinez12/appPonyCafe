@@ -4,97 +4,259 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PonyCafe - Sistema POS Universitario</title>
+  <title>PonyCafe - Cafeterías IT Morelia</title>
   <link rel="icon" type="image/jpeg" href="PonyCafe_LOGO.jpg">
   <link rel="stylesheet" href="styles.css">
 </head>
 
-<body class="app-container">
+<body class="app-shell">
 
-  <header class="app-header">
-    <div class="brand-wrapper">
-      <img src="PonyCafe_LOGO.jpg" alt="PonyCafe" class="brand-logo">
-      <div class="header-titles">
-        <h1 class="site-title">PonyCafe</h1>
-        <p class="site-subtitle">Sistema PONY CAFE</p>
-      </div>
-    </div>
-    <div class="header-actions">
-      <span id="stat-db-status" class="status-pill status-fallback">Conectando...</span>
-      <button type="button" class="btn-track-header" onclick="openTrackModal()">🔍 Rastrear Pedido</button>
-      <a href="cart.html" class="btn-cart-link cart-badge-target">🛒 0 items</a>
-    </div>
-  </header>
-
-  <section class="hero-banner">
-    <div class="hero-content">
-      <span class="badge badge-cafe">Punto de Venta Activo</span>
-      <h2 class="hero-title">Bienvenido a PonyCafe POS</h2>
-      <p class="hero-desc">Web Oficial de las Cafeterias del Instituto Tecnologico de Morelia</p>
-      <div class="hero-buttons">
-        <a href="catalog.html" class="btn-hero-primary">Abrir Catálogo / Nueva Venta →</a>
-        <a href="cart.html" class="btn-hero-secondary">Revisar Carrito Actual</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-icon">🧾</div>
-      <div class="stat-info">
-        <span class="stat-label">Órdenes Realizadas</span>
-        <span class="stat-value" id="stat-orders">0</span>
-      </div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-icon">💰</div>
-      <div class="stat-info">
-        <span class="stat-label">Total Ventas</span>
-        <span class="stat-value" id="stat-sales">$0.00</span>
-      </div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-icon">☕</div>
-      <div class="stat-info">
-        <span class="stat-label">Productos Disponibles</span>
-        <span class="stat-value" id="stat-products">12</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="quick-nav-section">
-    <h3 class="section-title">Accesos Rápidos</h3>
-    <div class="quick-nav-grid">
-      <a href="catalog.html" class="quick-card">
-        <div class="quick-card-icon">📋</div>
-        <h4>Catálogo Completo</h4>
-        <p>Bebidas, café de especialidad, panadería artesanal y snacks.</p>
-      </a>
-
-      <a href="cart.html" class="quick-card">
-        <div class="quick-card-icon">🛒</div>
-        <h4>Caja y Cobro</h4>
-        <p>Procesar orden, aplicar beca alimenticia diaria y emitir ticket.</p>
-      </a>
-
-      <a href="vendor.html" class="quick-card">
-        <div class="quick-card-icon">👨‍🍳</div>
-        <h4>Panel del Vendedor</h4>
-        <p>Comandas en vivo, preparación de pedidos y control de menú.</p>
-      </a>
-
-      <div class="quick-card" onclick="openTrackModal()" style="cursor: pointer;">
-        <div class="quick-card-icon">📍</div>
-        <h4>Rastrear Mi Pedido</h4>
-        <p>Consulta en vivo el avance de preparación de tu orden por folio.</p>
+  <div class="site-header-bar">
+    <header class="app-header">
+      <div class="brand-wrapper">
+        <a href="index.html" class="brand-home-link">
+          <img src="PonyCafe_LOGO.jpg" alt="PonyCafe" class="brand-logo">
+          <div class="header-titles">
+            <h1 class="site-title">PonyCafe</h1>
+            <p class="site-subtitle">Cafeterías · IT Morelia</p>
+          </div>
+        </a>
       </div>
 
+      <nav class="header-nav" aria-label="Navegación principal">
+        <a href="index.html" class="header-nav-link active">Inicio</a>
+        <a href="catalog.html" class="header-nav-link">Catálogo</a>
+        <a href="cart.html" class="header-nav-link">Mi Carrito</a>
+      </nav>
+
+      <div class="header-actions">
+        <label class="cafeteria-switcher" for="header-cafeteria-select" title="Cambiar cafetería del campus">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          <select id="header-cafeteria-select" class="cafeteria-select" aria-label="Cafetería seleccionada">
+            <option value="1">Ponys Cafetería</option>
+          </select>
+        </label>
+        <a href="perfil.html" class="btn-profile-header" id="header-profile-link">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <span id="header-profile-label">Acceder</span>
+        </a>
+        <button type="button" class="btn-track-header" onclick="openTrackModal()">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m21 21-4.35-4.35" />
+          </svg>
+          <span>Rastrear</span>
+        </button>
+        <a href="cart.html" class="btn-cart-link cart-badge-target">Carrito · 0</a>
+      </div>
+    </header>
+  </div>
+
+  <main class="app-container">
+
+    <section class="editorial-hero">
+      <figure class="hero-frame">
+        <img src="img/productos/capuchino-vainilla.jpg" alt="Capuchino Vainilla artesanal de PonyCafe"
+          class="hero-frame-img">
+        <figcaption class="hero-frame-caption">Ponys Por Siempre</figcaption>
+      </figure>
+
+      <div class="hero-center">
+        <h2 class="hero-display-title">Café de Campus Sin Hacer Filas</h2>
+        <p class="hero-desc">Elige tu cafetería del Instituto Tecnológico de Morelia, personaliza tu orden, aplica tu
+          Beca Alimenticia diaria, acumula o canjea Pony Puntos y recoge en barra.</p>
+
+        <form class="hero-search-form" action="catalog.html" method="get" role="search">
+          <label class="hero-search-field" for="hero-search-input">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m21 21-4.35-4.35" />
+            </svg>
+            <input type="text" id="hero-search-input" name="search" class="hero-search-input"
+              placeholder="Buscar americano, matcha, croissant...">
+          </label>
+          <button type="submit" class="hero-search-btn">Buscar</button>
+        </form>
+
+        <div class="hero-buttons">
+          <a href="catalog.html" class="btn-hero-primary">
+            <span>Explorar Menú</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </a>
+          <a href="cart.html" class="btn-hero-secondary">Realizar Pedido</a>
+        </div>
+      </div>
+
+      <figure class="hero-frame">
+        <img src="img/productos/americano.jpg" alt="Americano 12oz recién extraído" class="hero-frame-img">
+        <figcaption class="hero-frame-caption">Hecho con calidad ITMorelia</figcaption>
+      </figure>
+    </section>
+
+    <section class="cafeteria-selector-section" aria-label="Selector de cafetería del campus">
+      <div class="section-header-row">
+        <h3 class="section-title">Elige Tu Cafetería</h3>
+        <span class="section-subcopy" id="active-cafeteria-summary">Menú y especialidades independientes por punto de
+          venta.</span>
+      </div>
+      <div id="cafeteria-selector-grid" class="cafeteria-selector-grid">
+        <div class="loading-state">Cargando cafeterías del campus...</div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="specialty-ribbon" id="specialty-ribbon" aria-label="Menú de la cafetería seleccionada">
+    <div class="specialty-marquee-track" id="specialty-ribbon-inner">
+      <div class="specialty-marquee-group">
+        <span class="specialty-item">Cargando menú de la sucursal...</span>
+      </div>
     </div>
-  </section>
+  </div>
 
+  <div class="app-container">
 
+    <section class="featured-menu-section" aria-label="Menú destacado de la sucursal">
+      <div class="section-header-row">
+        <div>
+          <h3 class="section-title" id="featured-menu-title">Menú Destacado de la Sucursal</h3>
+          <span class="section-subcopy" id="featured-menu-subcopy">Selección en vivo de la cafetería activa. Agrega
+            directo a tu carrito o personaliza en el catálogo.</span>
+        </div>
+        <a href="catalog.html" class="section-link-action">
+          <span>Ver Menú Completo</span>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </a>
+      </div>
+      <div id="featured-menu-grid" class="product-grid featured-product-grid">
+        <div class="loading-state">Cargando productos destacados...</div>
+      </div>
+    </section>
+
+    <section class="quick-nav-section" aria-label="Accesos para el estudiante">
+      <div class="section-header-row">
+        <h3 class="section-title">Accesos para el Estudiante</h3>
+        <span class="section-subcopy">Pide en tu sucursal, programa tu hora de recolección y consulta tu folio en
+          vivo.</span>
+      </div>
+
+      <div class="quick-nav-grid quick-nav-grid-3">
+        <a href="catalog.html" class="quick-card">
+          <div class="quick-card-top">
+            <span class="quick-card-icon">
+              <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+                <line x1="6" y1="2" x2="6" y2="4" />
+                <line x1="10" y1="2" x2="10" y2="4" />
+                <line x1="14" y1="2" x2="14" y2="4" />
+              </svg>
+            </span>
+            <svg class="icon quick-card-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </div>
+          <div>
+            <h4>Explorar Menú Completo</h4>
+            <p>Consulta todas las bebidas, panadería y snacks de tu sucursal con personalización de leche y notas.</p>
+          </div>
+        </a>
+
+        <a href="cart.html" class="quick-card">
+          <div class="quick-card-top">
+            <span class="quick-card-icon">
+              <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 7h12l1 13H5L6 7Z" />
+                <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+              </svg>
+            </span>
+            <svg class="icon quick-card-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </div>
+          <div>
+            <h4>Mi Carrito y Programar Hora</h4>
+            <p>Realiza tu pedido, aplica Beca Alimenticia diaria, paga en efectivo o con Pony Puntos y programa recolección.</p>
+          </div>
+        </a>
+
+        <button type="button" class="quick-card" onclick="openTrackModal()">
+          <div class="quick-card-top">
+            <span class="quick-card-icon">
+              <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <polyline points="12 7 12 12 15 15" />
+              </svg>
+            </span>
+            <svg class="icon quick-card-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </div>
+          <div>
+            <h4>Rastrear mi Pedido por Folio</h4>
+            <p>Ingresa tu folio para consultar el avance de preparación y la cafetería exacta de entrega.</p>
+          </div>
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div>
+        <div class="footer-brand-title">PonyCafe · IT Morelia</div>
+        <p class="footer-text">Red oficial de cafeterías del Instituto Tecnológico de Morelia. Tus Pony Puntos y Beca
+          Alimenticia funcionan en las 4 sucursales del campus.</p>
+      </div>
+      <div>
+        <div class="footer-heading">Horario de Cafeterías</div>
+        <ul class="footer-list">
+          <li>Ponys Cafetería: 8:00 AM – 7:00 PM</li>
+          <li>Comedor Tec: 9:00 AM – 5:00 PM</li>
+          <li>Cafetería Admin: 10:00 AM – 5:00 PM</li>
+          <li>Cafetería Pony Plaza: 8:00 AM – 3:00 PM</li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">Portal del Estudiante</div>
+        <ul class="footer-list">
+          <li><a href="catalog.html">Catálogo y Menú</a></li>
+          <li><a href="catalog.html?especialidades=true">Especialidades</a></li>
+          <li><a href="cart.html">Mi Carrito</a></li>
+          <li><a href="perfil.html">Mi Perfil y Pony Puntos</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom-bar">PonyCafe · Instituto Tecnológico de Morelia · Est. 2026</div>
+  </footer>
 
   <script src="app.js"></script>
 </body>

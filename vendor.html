@@ -3,119 +3,260 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PonyCafe - Panel del Vendedor</title>
+  <title>PonyCafe - Consola de Vendedor y Barista</title>
   <link rel="icon" type="image/jpeg" href="PonyCafe_LOGO.jpg">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body class="app-container vendor-page">
+<body class="app-shell vendor-page">
 
-  <header class="app-header">
-    <div class="brand-wrapper">
-      <a href="index.html" class="brand-home-link">
-        <img src="PonyCafe_LOGO.jpg" alt="PonyCafe" class="brand-logo">
-      </a>
-      <div class="header-titles">
-        <h1 class="site-title"><a href="index.html" class="title-link">PonyCafe POS</a></h1>
-        <p class="site-subtitle">Panel de Vendedor & Barista</p>
-      </div>
-    </div>
-    <div class="header-actions">
-      <div class="vendor-clock" id="vendor-clock">00:00:00</div>
-      <a href="catalog.html" class="btn-back">Ver Menú</a>
-      <a href="index.html" class="btn-back">Inicio</a>
-    </div>
-  </header>
-
-  <nav class="vendor-nav-tabs">
-    <button class="vendor-tab-btn active" data-tab="comandas">
-      <span>📦 Comandas en Vivo</span>
-      <span class="tab-counter" id="active-orders-count">0</span>
-    </button>
-    <button class="vendor-tab-btn" data-tab="menu">
-      <span>☕ Catálogo de Productos</span>
-    </button>
-    <button class="vendor-tab-btn" data-tab="caja">
-      <span>💰 Arqueo de Turno</span>
-    </button>
-  </nav>
-
-  <main class="vendor-main">
-
-    <section id="tab-comandas" class="vendor-tab-content active">
-      <div class="vendor-toolbar">
-        <div class="order-filter-group">
-          <button class="btn-filter-status active" data-status="todas">Todas</button>
-          <button class="btn-filter-status" data-status="pendiente">Pendientes</button>
-          <button class="btn-filter-status" data-status="preparacion">En Preparación</button>
-          <button class="btn-filter-status" data-status="lista">Listas</button>
-          <button class="btn-filter-status" data-status="completada">Completadas</button>
-        </div>
-        <button class="btn-refresh-vendor" id="btn-manual-refresh">
-          ↻ Actualizar
-        </button>
-      </div>
-
-      <div id="vendor-orders-grid" class="vendor-orders-grid">
-        <div class="loading-state">Cargando comandas en vivo...</div>
-      </div>
-    </section>
-
-    <section id="tab-menu" class="vendor-tab-content">
-      <div class="menu-control-header">
+  <section id="vendor-lock-screen" class="vendor-lock-screen" aria-label="Acceso restringido de personal">
+    <div class="vendor-lock-card">
+      <div class="vendor-lock-brand">
+        <img src="PonyCafe_LOGO.jpg" alt="PonyCafe" class="vendor-lock-logo">
         <div>
-          <h3 class="section-title">Catálogo de Productos y Disponibilidad</h3>
-          <p class="vendor-hint">Gestiona el menú de la cafetería, actualiza precios y disponibilidad al instante.</p>
-        </div>
-        <div class="menu-header-actions">
-          <button id="btn-open-new-product" class="btn-vendor-primary">+ Nuevo Producto</button>
-          <input type="text" id="menu-search-input" placeholder="Buscar producto..." class="search-input vendor-search">
+          <h1 class="vendor-lock-title">Consola de Barra</h1>
+          <p class="vendor-lock-subtitle">Acceso exclusivo para personal de cafeterías IT Morelia</p>
         </div>
       </div>
 
-      <nav class="category-nav vendor-category-nav">
-        <button class="btn-category active" data-category="todos">Todos</button>
-        <button class="btn-category" data-category="cafe">Café</button>
-        <button class="btn-category" data-category="panaderia">Panadería</button>
-        <button class="btn-category" data-category="bebidas">Bebidas</button>
-        <button class="btn-category" data-category="snacks">Snacks</button>
+      <form id="vendor-login-form" class="vendor-login-form" autocomplete="off">
+        <div class="form-group">
+          <label for="vendor-login-cafeteria">Sucursal de Turno</label>
+          <select id="vendor-login-cafeteria" class="form-control" required>
+            <option value="1">Ponys Cafetería</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="vendor-login-pin">PIN de Acceso (4 dígitos)</label>
+          <input
+            type="password"
+            id="vendor-login-pin"
+            class="form-control pin-input"
+            inputmode="numeric"
+            pattern="[0-9]{4}"
+            maxlength="4"
+            placeholder="••••"
+            required
+          >
+        </div>
+
+        <p id="vendor-login-error" class="vendor-login-error" role="alert" style="display: none;"></p>
+
+        <button type="submit" id="btn-vendor-login" class="btn-checkout">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Iniciar Turno</span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <div id="vendor-workspace" class="vendor-workspace" style="display: none;">
+    <div class="site-header-bar">
+      <header class="app-header">
+        <div class="brand-wrapper">
+          <img src="PonyCafe_LOGO.jpg" alt="PonyCafe" class="brand-logo">
+          <div class="header-titles">
+            <h1 class="site-title">PonyCafe POS</h1>
+            <p class="site-subtitle" id="vendor-branch-subtitle">Consola de Sucursal</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <span class="vendor-branch-pill" id="vendor-branch-badge">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span id="vendor-branch-name">Sucursal</span>
+          </span>
+          <div class="vendor-clock" id="vendor-clock">00:00:00</div>
+          <button type="button" id="btn-vendor-logout" class="btn-vendor-logout">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Cerrar Turno / Salir</span>
+          </button>
+        </div>
+      </header>
+    </div>
+
+    <div class="app-container vendor-page">
+
+      <nav class="vendor-nav-tabs" aria-label="Módulos de vendedor">
+        <button type="button" class="vendor-tab-btn active" data-tab="comandas">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6"/><path d="M9 16h6"/></svg>
+          <span>Comandas en Vivo</span>
+          <span class="tab-counter" id="active-orders-count">0</span>
+        </button>
+        <button type="button" class="vendor-tab-btn" data-tab="menu">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>
+          <span>Catálogo de Productos</span>
+        </button>
+        <button type="button" class="vendor-tab-btn" data-tab="caja">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span>Arqueo de Turno</span>
+        </button>
+        <button type="button" class="vendor-tab-btn" data-tab="padron">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Padrón Alumnos</span>
+        </button>
       </nav>
 
-      <div id="vendor-menu-grid" class="vendor-menu-grid">
-        <div class="loading-state">Cargando catálogo...</div>
-      </div>
-    </section>
+      <main class="vendor-main">
 
-    <section id="tab-caja" class="vendor-tab-content">
-      <div class="caja-summary-grid">
-        <div class="caja-stat-card">
-          <span class="caja-stat-label">Venta Total del Turno</span>
-          <span class="caja-stat-value" id="caja-total-ventas">$0.00</span>
-        </div>
-        <div class="caja-stat-card">
-          <span class="caja-stat-label">Órdenes Procesadas</span>
-          <span class="caja-stat-value" id="caja-total-ordenes">0</span>
-        </div>
-        <div class="caja-stat-card">
-          <span class="caja-stat-label">Becas Alimenticias</span>
-          <span class="caja-stat-value" id="caja-total-becas">0</span>
-        </div>
-      </div>
+        <section id="tab-comandas" class="vendor-tab-content active">
+          <div class="vendor-toolbar">
+            <div class="order-filter-group">
+              <button type="button" class="btn-filter-status active" data-status="todas">Todas</button>
+              <button type="button" class="btn-filter-status" data-status="pendiente">Pendientes</button>
+              <button type="button" class="btn-filter-status" data-status="preparacion">En Preparación</button>
+              <button type="button" class="btn-filter-status" data-status="lista">Listas</button>
+              <button type="button" class="btn-filter-status" data-status="completada">Completadas</button>
+              <button type="button" class="btn-filter-status" data-status="cancelada">Canceladas</button>
+            </div>
+            <button type="button" class="btn-refresh-vendor" id="btn-manual-refresh">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+              <span>Actualizar</span>
+            </button>
+          </div>
 
-      <div class="caja-breakdown-card">
-        <h4 class="caja-subhead">Desglose por Método de Pago</h4>
-        <div class="caja-methods-list" id="caja-methods-list">
-          <div class="loading-state">Calculando totales...</div>
-        </div>
-      </div>
-    </section>
+          <div id="vendor-orders-grid" class="vendor-orders-grid">
+            <div class="loading-state">Cargando comandas en vivo...</div>
+          </div>
+        </section>
 
-  </main>
+        <section id="tab-menu" class="vendor-tab-content">
+          <div class="menu-control-header">
+            <div>
+              <h2 class="section-title">Catálogo y Especialidades de Sucursal</h2>
+              <p class="vendor-hint">Administra precios, especialidades, fotografías y disponibilidad exclusiva de tu cafetería.</p>
+            </div>
+            <div class="menu-header-actions">
+              <button type="button" id="btn-open-new-product" class="btn-vendor-primary">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Nuevo Producto</span>
+              </button>
+              <input type="text" id="menu-search-input" placeholder="Buscar producto..." class="search-input vendor-search">
+            </div>
+          </div>
+
+          <nav class="category-nav vendor-category-nav" aria-label="Filtrar catálogo">
+            <button type="button" class="btn-category active" data-category="todos">Todos</button>
+            <button type="button" class="btn-category" data-category="especialidades">Especialidades</button>
+            <button type="button" class="btn-category" data-category="cafe">Café</button>
+            <button type="button" class="btn-category" data-category="panaderia">Panadería</button>
+            <button type="button" class="btn-category" data-category="bebidas">Bebidas</button>
+            <button type="button" class="btn-category" data-category="snacks">Snacks</button>
+          </nav>
+
+          <div id="vendor-menu-grid" class="vendor-menu-grid">
+            <div class="loading-state">Cargando catálogo...</div>
+          </div>
+        </section>
+
+        <section id="tab-caja" class="vendor-tab-content">
+          <div class="caja-shift-header">
+            <div>
+              <h2 class="section-title">Arqueo del Turno Actual</h2>
+              <p class="vendor-hint" id="caja-shift-date">Corte diario en hora local (excluye órdenes canceladas)</p>
+            </div>
+            <button type="button" class="btn-refresh-vendor" id="btn-refresh-caja">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+              <span>Actualizar Arqueo</span>
+            </button>
+          </div>
+
+          <div class="caja-summary-grid">
+            <div class="caja-stat-card">
+              <span class="caja-stat-label">Venta Total del Día</span>
+              <span class="caja-stat-value" id="caja-total-ventas">$0.00</span>
+            </div>
+            <div class="caja-stat-card">
+              <span class="caja-stat-label">Órdenes Válidas Hoy</span>
+              <span class="caja-stat-value" id="caja-total-ordenes">0</span>
+            </div>
+            <div class="caja-stat-card">
+              <span class="caja-stat-label">Becas Alimenticias Hoy</span>
+              <span class="caja-stat-value" id="caja-total-becas">0</span>
+              <span class="caja-stat-sub" id="caja-total-descuentos">$0.00 en descuentos</span>
+            </div>
+          </div>
+
+          <div class="caja-meta-strip" id="caja-meta-strip">
+            <span class="meta-tag meta-general" id="caja-meta-inmediatas">Inmediatas: 0</span>
+            <span class="meta-tag meta-payment" id="caja-meta-programadas">Programadas: 0</span>
+            <span class="meta-tag meta-canceladas" id="caja-meta-canceladas">Canceladas: 0</span>
+          </div>
+
+          <div class="caja-breakdown-card">
+            <h3 class="caja-subhead">Desglose por Método de Pago (Hoy)</h3>
+            <div class="caja-methods-list" id="caja-methods-list">
+              <div class="loading-state">Calculando totales...</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-padron" class="vendor-tab-content">
+          <div class="menu-control-header">
+            <div>
+              <h2 class="section-title">Padrón Institucional de Alumnos</h2>
+              <p class="vendor-hint">Da de alta números de control de prueba, asigna Beca Alimenticia y saldo inicial de Pony Puntos.</p>
+            </div>
+            <div class="menu-header-actions">
+              <input type="text" id="padron-search-input" placeholder="Buscar por control o nombre..." class="search-input vendor-search">
+              <button type="button" class="btn-refresh-vendor" id="btn-refresh-padron">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                <span>Actualizar</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="padron-layout">
+            <form id="padron-create-form" class="padron-form-card" autocomplete="off">
+              <h3 class="caja-subhead">Alta de Estudiante en Padrón</h3>
+              <div class="form-group">
+                <label for="padron-control">Número de Control</label>
+                <input type="text" id="padron-control" class="form-control" placeholder="Ej. 22120999" maxlength="20" required>
+              </div>
+              <div class="form-group">
+                <label for="padron-nombre">Nombre Completo</label>
+                <input type="text" id="padron-nombre" class="form-control" placeholder="Ej. Sofía Ramírez Torres" required>
+              </div>
+              <div class="form-group">
+                <label for="padron-carrera">Carrera</label>
+                <input type="text" id="padron-carrera" class="form-control" placeholder="Ej. Ingeniería en Sistemas Computacionales">
+              </div>
+              <div class="form-group">
+                <label for="padron-puntos">Pony Puntos Iniciales</label>
+                <input type="number" id="padron-puntos" class="form-control" min="0" step="1" value="0">
+              </div>
+              <div class="form-group-checkbox">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="padron-beca">
+                  <span>Tiene Beca Alimenticia (20% diario)</span>
+                </label>
+              </div>
+              <button type="submit" id="btn-save-padron" class="btn-vendor-save">Registrar en Padrón</button>
+            </form>
+
+            <div class="padron-list-card">
+              <div class="padron-list-head">
+                <h3 class="caja-subhead">Estudiantes Registrados</h3>
+                <span class="meta-tag meta-general" id="padron-total-count">0 alumnos</span>
+              </div>
+              <div id="vendor-padron-table-wrap" class="orders-table-wrapper">
+                <div class="loading-state">Cargando padrón de alumnos...</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+    </div>
+  </div>
 
   <div id="product-modal" class="modal-overlay">
     <div class="modal-content modal-product-box">
       <div class="modal-header">
         <h3 id="modal-product-title" class="modal-title">Agregar Producto al Catálogo</h3>
-        <button class="btn-close-modal" id="btn-close-product-modal">&times;</button>
+        <button type="button" class="btn-close-modal" id="btn-close-product-modal" aria-label="Cerrar">&times;</button>
       </div>
       <form id="product-form" class="product-form">
         <input type="hidden" id="prod-id" value="">
@@ -139,13 +280,29 @@
           </div>
         </div>
         <div class="form-group">
+          <label for="prod-image-url">Imagen del Producto (ruta local o URL opcional)</label>
+          <div class="prod-image-preview-row">
+            <div id="prod-image-preview" class="prod-image-preview-box"></div>
+            <div class="prod-image-input-wrap">
+              <input type="text" id="prod-image-url" class="form-control" placeholder="Ej. img/productos/americano.jpg">
+              <span class="vendor-hint">Si se deja vacío, se usará un respaldo visual limpio de la categoría.</span>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
           <label for="prod-desc">Descripción / Ingredientes</label>
           <textarea id="prod-desc" class="form-control" rows="3" placeholder="Detalles de preparación o ingredientes..."></textarea>
         </div>
         <div class="form-group-checkbox">
           <label class="checkbox-label">
+            <input type="checkbox" id="prod-especialidad">
+            <span>Destacar como Especialidad de esta cafetería</span>
+          </label>
+        </div>
+        <div class="form-group-checkbox">
+          <label class="checkbox-label">
             <input type="checkbox" id="prod-disponible" checked>
-            <span>Disponible de inmediato para venta en el punto de cobro</span>
+            <span>Disponible de inmediato para venta en mostrador</span>
           </label>
         </div>
         <div class="modal-actions">
