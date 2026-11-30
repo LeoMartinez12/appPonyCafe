@@ -1,16 +1,39 @@
 const { Pool } = require('pg');
 const crypto = require('crypto');
-require('dotenv').config();
 
-const pool = new Pool({
-  host: process.env.PGHOST || 'localhost',
-  port: process.env.PGPORT || 5432,
-  user: process.env.PGUSER || 'postgres',
-  password: process.env.PGPASSWORD,
-  database: process.env.PGDATABASE || 'ponycafe',
-  ssl: process.env.PGSSLMODE === 'require' || (process.env.PGHOST && process.env.PGHOST !== 'localhost')
-    ? { rejectUnauthorized: false }
-    : false
+if (!process.env.RENDER && process.env.NODE_ENV !== 'production') {
+  require('dotenv').config();
+}
+
+const isRemoteHost = Boolean(
+  process.env.DATABASE_URL ||
+  process.env.RENDER ||
+  process.env.PGSSLMODE === 'require' ||
+  (process.env.PGHOST && process.env.PGHOST !== 'localhost' && process.env.PGHOST !== '127.0.0.1')
+);
+
+const sslConfig = isRemoteHost ? { rejectUnauthorized: false } : false;
+
+const poolConfig = process.env.DATABASE_URL
+  ? {
+      connectionString: process.env.DATABASE_URL,
+      ssl: sslConfig,
+      connectionTimeoutMillis: 10000
+    }
+  : {
+      host: process.env.PGHOST || 'localhost',
+      port: parseInt(process.env.PGPORT || '5432', 10),
+      user: process.env.PGUSER || 'postgres',
+      password: process.env.PGPASSWORD,
+      database: process.env.PGDATABASE || 'ponycafe',
+      ssl: sslConfig,
+      connectionTimeoutMillis: 10000
+    };
+
+const pool = new Pool(poolConfig);
+
+pool.on('error', (err) => {
+  console.error('Error PG (pool):', err);
 });
 
 let isConnected = false;
@@ -220,9 +243,9 @@ function buildPublicStudent(padronRow, profileRow, todayLocal) {
 }
 
 async function initDb() {
+  let client = null;
   try {
-    const client = await pool.connect();
-    isConnected = true;
+    client = await pool.connect();
 
     await client.query(`
       CREATE TABLE IF NOT EXISTS cafeterias (
@@ -409,11 +432,17 @@ async function initDb() {
       );
     }
 
-    client.release();
+    isConnected = true;
+    console.log('PostgreSQL conectado correctamente');
     return true;
   } catch (err) {
     isConnected = false;
+    console.error('Error PG:', err);
     return false;
+  } finally {
+    if (client) {
+      client.release();
+    }
   }
 }
 
