@@ -124,6 +124,26 @@
                 <input type="text" id="branch-pin" class="form-control tabular" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Ej. 5555" required>
               </div>
 
+              <div class="form-group">
+                <label for="branch-image-url">Fotografía de la Sucursal</label>
+                <div class="prod-image-preview-row">
+                  <div id="branch-image-preview" class="branch-image-preview-box"></div>
+                  <div class="prod-image-input-wrap">
+                    <input type="file" id="branch-image-file" accept="image/*" hidden>
+                    <div class="prod-file-actions">
+                      <button type="button" id="btn-select-branch-image" class="btn-file-picker">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        <span>Seleccionar archivo...</span>
+                      </button>
+                      <button type="button" id="btn-clear-branch-image" class="btn-clear-img" style="display: none;">Quitar</button>
+                    </div>
+                    <span id="branch-image-file-status" class="prod-file-status" style="display: none;"></span>
+                    <input type="text" id="branch-image-url" class="form-control" placeholder="O pega una URL externa (https://...) o ruta local">
+                    <span class="vendor-hint">Se comprime automáticamente (máx. 800 px) para carga rápida en portada.</span>
+                  </div>
+                </div>
+              </div>
+
               <div class="form-group-checkbox">
                 <label class="checkbox-label">
                   <input type="checkbox" id="branch-active" checked>

@@ -60,7 +60,7 @@ function verifyPassword(password, storedHash) {
 const initialCafeterias = [
   { id: 1, nombre: 'Ponys Cafetería', codigo: 'principal', ubicacion: null, imagen_url: 'Recursos/ponys-cafetería.png', pin_acceso: '1111', activa: true },
   { id: 2, nombre: 'Comedor Tec', codigo: 'mesas-rojas', ubicacion: null, imagen_url: 'Recursos/comedor-tec.png', pin_acceso: '2222', activa: true },
-  { id: 3, nombre: 'Cafetería Admin', codigo: 'admin', ubicacion: null, imagen_url: 'Recursos/cafetería-admin.png', pin_acceso: '3333', activa: true },
+  { id: 3, nombre: 'Cafetería Admin', codigo: 'admin', ubicacion: null, imagen_url: 'Recursos/cafeteria-admin.jpg', pin_acceso: '3333', activa: true },
   { id: 4, nombre: 'Cafetería Pony Plaza', codigo: 'pony-plaza', ubicacion: null, imagen_url: 'Recursos/pony-plaza.jpg', pin_acceso: '4444', activa: true }
 ];
 
@@ -248,13 +248,16 @@ async function initDb() {
         nombre VARCHAR(100) NOT NULL UNIQUE,
         codigo VARCHAR(50) NOT NULL UNIQUE,
         ubicacion VARCHAR(150) DEFAULT NULL,
-        imagen_url VARCHAR(255) DEFAULT NULL,
+        imagen_url TEXT DEFAULT NULL,
         pin_acceso VARCHAR(20) NOT NULL,
         activa BOOLEAN DEFAULT TRUE,
         creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
-    await client.query('ALTER TABLE cafeterias ADD COLUMN IF NOT EXISTS imagen_url VARCHAR(255) DEFAULT NULL;');
+    await client.query(`
+      ALTER TABLE cafeterias ADD COLUMN IF NOT EXISTS imagen_url TEXT DEFAULT NULL;
+      ALTER TABLE cafeterias ALTER COLUMN imagen_url TYPE TEXT;
+    `);
 
     await client.query(`
       CREATE TABLE IF NOT EXISTS categorias (
@@ -352,6 +355,11 @@ async function initDb() {
         [caf.id, caf.nombre, caf.codigo, caf.imagen_url, caf.pin_acceso, caf.activa]
       );
     }
+    await client.query(
+      `UPDATE cafeterias
+       SET imagen_url = 'Recursos/cafeteria-admin.jpg'
+       WHERE id = 3 AND (imagen_url IS NULL OR imagen_url = '' OR imagen_url = 'Recursos/cafetería-admin.png')`
+    );
     await client.query(`SELECT setval(pg_get_serial_sequence('cafeterias', 'id'), COALESCE((SELECT MAX(id) FROM cafeterias), 1), true)`);
 
     await client.query(`
@@ -491,7 +499,7 @@ async function createCafeteriaAdmin(data) {
     }
     const res = await pool.query(
       `INSERT INTO cafeterias (nombre, codigo, ubicacion, imagen_url, pin_acceso, activa)
-       VALUES ($1::varchar, $2::varchar, $3::varchar, $4::varchar, $5::varchar, $6::boolean)
+       VALUES ($1::varchar, $2::varchar, $3::varchar, $4::text, $5::varchar, $6::boolean)
        RETURNING id, nombre, codigo, ubicacion, imagen_url, pin_acceso, activa, creado_en`,
       [nombre, codigo, ubicacion, imagenUrl, pin, activa]
     );
@@ -521,6 +529,8 @@ async function updateCafeteriaAdmin(id, data) {
   const nombre = data.nombre !== undefined ? String(data.nombre).trim() : undefined;
   const hasUbicacion = data.ubicacion !== undefined;
   const ubicacion = hasUbicacion ? (String(data.ubicacion || '').trim() || null) : undefined;
+  const hasImagen = data.imagen_url !== undefined;
+  const imagenUrl = hasImagen ? (normalizeImageUrl(data.imagen_url) || null) : undefined;
   const pin = data.pin_acceso !== undefined ? String(data.pin_acceso).trim() : undefined;
   const activa = data.activa !== undefined ? Boolean(data.activa) : undefined;
 
@@ -536,14 +546,17 @@ async function updateCafeteriaAdmin(id, data) {
       `UPDATE cafeterias
        SET nombre = COALESCE($1::varchar, nombre),
            ubicacion = CASE WHEN $2::boolean THEN $3::varchar ELSE ubicacion END,
-           pin_acceso = COALESCE($4::varchar, pin_acceso),
-           activa = COALESCE($5::boolean, activa)
-       WHERE id = $6::integer
+           imagen_url = CASE WHEN $4::boolean THEN $5::text ELSE imagen_url END,
+           pin_acceso = COALESCE($6::varchar, pin_acceso),
+           activa = COALESCE($7::boolean, activa)
+       WHERE id = $8::integer
        RETURNING id, nombre, codigo, ubicacion, imagen_url, pin_acceso, activa, creado_en`,
       [
         nombre !== undefined ? nombre : null,
         hasUbicacion,
         hasUbicacion ? ubicacion : null,
+        hasImagen,
+        hasImagen ? imagenUrl : null,
         pin !== undefined ? pin : null,
         activa !== undefined ? activa : null,
         cafId
@@ -557,6 +570,7 @@ async function updateCafeteriaAdmin(id, data) {
   if (!found) throw createHttpError('Sucursal no encontrada.', 404);
   if (nombre !== undefined) found.nombre = nombre;
   if (hasUbicacion) found.ubicacion = ubicacion;
+  if (hasImagen) found.imagen_url = imagenUrl;
   if (pin !== undefined) found.pin_acceso = pin;
   if (activa !== undefined) found.activa = activa;
   return { ...found };

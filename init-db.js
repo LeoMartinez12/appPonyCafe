@@ -65,10 +65,11 @@ async function run() {
         activa BOOLEAN DEFAULT TRUE,
         creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
-      ALTER TABLE cafeterias ADD COLUMN IF NOT EXISTS imagen_url VARCHAR(255) DEFAULT NULL;
+      ALTER TABLE cafeterias ADD COLUMN IF NOT EXISTS imagen_url TEXT DEFAULT NULL;
+      ALTER TABLE cafeterias ALTER COLUMN imagen_url TYPE TEXT;
       UPDATE cafeterias SET nombre = 'Ponys Cafetería', ubicacion = NULL, imagen_url = 'Recursos/ponys-cafetería.png' WHERE id = 1;
       UPDATE cafeterias SET nombre = 'Comedor Tec', ubicacion = NULL, imagen_url = 'Recursos/comedor-tec.png' WHERE id = 2;
-      UPDATE cafeterias SET nombre = 'Cafetería Admin', ubicacion = NULL, imagen_url = 'Recursos/cafetería-admin.png' WHERE id = 3;
+      UPDATE cafeterias SET nombre = 'Cafetería Admin', ubicacion = NULL, imagen_url = 'Recursos/cafeteria-admin.jpg' WHERE id = 3;
       UPDATE cafeterias SET nombre = 'Cafetería Pony Plaza', ubicacion = NULL, imagen_url = 'Recursos/pony-plaza.jpg' WHERE id = 4;
       DO $$ BEGIN IF to_regclass('public.productos') IS NOT NULL THEN UPDATE productos SET nombre = 'Cold Brew Comedor Tec' WHERE cafeteria_id = 2 AND LOWER(nombre) = 'cold brew mesas rojas'; END IF; END $$;
     `);

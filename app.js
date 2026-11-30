@@ -13,7 +13,7 @@ let studentCartAutofilled = false;
 const FALLBACK_CAFETERIAS = [
   { id: 1, nombre: 'Ponys Cafetería', codigo: 'principal', imagen_url: 'Recursos/ponys-cafetería.png' },
   { id: 2, nombre: 'Comedor Tec', codigo: 'mesas-rojas', imagen_url: 'Recursos/comedor-tec.png' },
-  { id: 3, nombre: 'Cafetería Admin', codigo: 'admin', imagen_url: 'Recursos/cafetería-admin.png' },
+  { id: 3, nombre: 'Cafetería Admin', codigo: 'admin', imagen_url: 'Recursos/cafeteria-admin.jpg' },
   { id: 4, nombre: 'Cafetería Pony Plaza', codigo: 'pony-plaza', imagen_url: 'Recursos/pony-plaza.jpg' }
 ];
 

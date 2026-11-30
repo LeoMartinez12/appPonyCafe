@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS cafeterias (
     nombre VARCHAR(100) NOT NULL UNIQUE,
     codigo VARCHAR(50) NOT NULL UNIQUE,
     ubicacion VARCHAR(150) DEFAULT NULL,
-    imagen_url VARCHAR(255) DEFAULT NULL,
+    imagen_url TEXT DEFAULT NULL,
     pin_acceso VARCHAR(20) NOT NULL,
     activa BOOLEAN DEFAULT TRUE,
     creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -85,7 +85,8 @@ CREATE TABLE IF NOT EXISTS perfiles_estudiantes (
     creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-ALTER TABLE cafeterias ADD COLUMN IF NOT EXISTS imagen_url VARCHAR(255) DEFAULT NULL;
+ALTER TABLE cafeterias ADD COLUMN IF NOT EXISTS imagen_url TEXT DEFAULT NULL;
+ALTER TABLE cafeterias ALTER COLUMN imagen_url TYPE TEXT;
 ALTER TABLE padron_estudiantes ADD COLUMN IF NOT EXISTS tipo VARCHAR(30) DEFAULT 'Alumno';
 ALTER TABLE padron_estudiantes ADD COLUMN IF NOT EXISTS pony_puntos_iniciales INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE padron_estudiantes ADD COLUMN IF NOT EXISTS ultima_beca_fecha DATE DEFAULT NULL;
@@ -93,7 +94,7 @@ ALTER TABLE padron_estudiantes ADD COLUMN IF NOT EXISTS ultima_beca_fecha DATE D
 INSERT INTO cafeterias (id, nombre, codigo, ubicacion, imagen_url, pin_acceso, activa) VALUES
 (1, 'Ponys Cafetería', 'principal', NULL, 'Recursos/ponys-cafetería.png', '1111', true),
 (2, 'Comedor Tec', 'mesas-rojas', NULL, 'Recursos/comedor-tec.png', '2222', true),
-(3, 'Cafetería Admin', 'admin', NULL, 'Recursos/cafetería-admin.png', '3333', true),
+(3, 'Cafetería Admin', 'admin', NULL, 'Recursos/cafeteria-admin.jpg', '3333', true),
 (4, 'Cafetería Pony Plaza', 'pony-plaza', NULL, 'Recursos/pony-plaza.jpg', '4444', true)
 ON CONFLICT (codigo) DO UPDATE SET
     nombre = EXCLUDED.nombre,

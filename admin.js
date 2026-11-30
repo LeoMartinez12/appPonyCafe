@@ -3,13 +3,15 @@ const ADMIN_SESSION_KEY = 'ponycafe_admin_session';
 
 const ADMIN_SVGS = {
   edit: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>',
-  trash: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>'
+  trash: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  cafe: '<svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>'
 };
 
 let adminToken = null;
 let allBranches = [];
 let allPadron = [];
 let activeAdminTab = 'sucursales';
+let uploadedBranchImageDataUrl = '';
 
 function escapeHtml(value) {
   return String(value === null || value === undefined ? '' : value)
@@ -195,6 +197,90 @@ function slugifyCode(text) {
     .slice(0, 50);
 }
 
+function compressBranchImageToDataUrl(file, maxSize = 800, quality = 0.8) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('No se pudo leer el archivo de imagen'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('El archivo seleccionado no es una imagen válida'));
+      img.onload = () => {
+        let width = img.naturalWidth || img.width;
+        let height = img.naturalHeight || img.height;
+
+        if (width > maxSize || height > maxSize) {
+          if (width >= height) {
+            height = Math.round((height * maxSize) / width);
+            width = maxSize;
+          } else {
+            width = Math.round((width * maxSize) / height);
+            height = maxSize;
+          }
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, width);
+        canvas.height = Math.max(1, height);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderBranchThumbMarkup(imageUrl, altText) {
+  const cleanUrl = imageUrl ? String(imageUrl).trim() : '';
+  const fallbackHtml = `<div class="branch-thumb-fallback" ${cleanUrl ? 'style="display:none;"' : ''}>${ADMIN_SVGS.cafe}</div>`;
+  if (cleanUrl) {
+    return `
+      <img
+        src="${escapeHtml(cleanUrl)}"
+        alt="${escapeHtml(altText || 'Sucursal')}"
+        class="branch-thumb-img"
+        loading="lazy"
+        onerror="this.style.display='none';if(this.nextElementSibling){this.nextElementSibling.style.display='flex';}"
+      >
+      ${fallbackHtml}
+    `;
+  }
+  return fallbackHtml;
+}
+
+function updateBranchImageControls(statusText = '') {
+  const clearBtn = document.getElementById('btn-clear-branch-image');
+  const statusEl = document.getElementById('branch-image-file-status');
+  const urlInput = document.getElementById('branch-image-url');
+  const hasImage = Boolean(uploadedBranchImageDataUrl || (urlInput && urlInput.value.trim()));
+
+  if (clearBtn) clearBtn.style.display = hasImage ? 'inline-flex' : 'none';
+  if (statusEl) {
+    if (statusText) {
+      statusEl.textContent = statusText;
+      statusEl.style.display = 'block';
+    } else {
+      statusEl.textContent = '';
+      statusEl.style.display = 'none';
+    }
+  }
+}
+
+function updateBranchImagePreview() {
+  const previewBox = document.getElementById('branch-image-preview');
+  const urlInput = document.getElementById('branch-image-url');
+  const nameInput = document.getElementById('branch-name');
+  if (!previewBox) return;
+
+  const url = uploadedBranchImageDataUrl || (urlInput ? urlInput.value.trim() : '');
+  const alt = nameInput ? nameInput.value.trim() : 'Vista previa sucursal';
+  previewBox.innerHTML = renderBranchThumbMarkup(url, alt);
+}
+
 async function fetchAdminBranches() {
   if (!adminToken) return;
   try {
@@ -240,8 +326,13 @@ function renderBranchesTable() {
         ${allBranches.map(b => `
           <tr>
             <td>
-              <strong>${escapeHtml(b.nombre)}</strong>
-              ${b.ubicacion ? `<div class="admin-cell-sub">${escapeHtml(b.ubicacion)}</div>` : ''}
+              <div class="admin-branch-cell">
+                <div class="admin-branch-thumb">${renderBranchThumbMarkup(b.imagen_url, b.nombre)}</div>
+                <div>
+                  <strong>${escapeHtml(b.nombre)}</strong>
+                  ${b.ubicacion ? `<div class="admin-cell-sub">${escapeHtml(b.ubicacion)}</div>` : ''}
+                </div>
+              </div>
             </td>
             <td><span class="order-folio-badge">${escapeHtml(b.codigo)}</span></td>
             <td class="order-price tabular">${escapeHtml(b.pin_acceso)}</td>
@@ -267,18 +358,37 @@ function renderBranchesTable() {
 
 function resetBranchForm() {
   const form = document.getElementById('branch-form');
+  const fileInput = document.getElementById('branch-image-file');
   if (form) form.reset();
+  uploadedBranchImageDataUrl = '';
+  if (fileInput) fileInput.value = '';
   document.getElementById('branch-edit-id').value = '';
   document.getElementById('branch-code').disabled = false;
+  document.getElementById('branch-image-url').value = '';
   document.getElementById('branch-active').checked = true;
   document.getElementById('branch-form-title').textContent = 'Nueva Sucursal';
   document.getElementById('btn-save-branch').textContent = 'Guardar Sucursal';
   document.getElementById('btn-cancel-branch-edit').style.display = 'none';
+  updateBranchImageControls('');
+  updateBranchImagePreview();
 }
 
 function loadBranchIntoForm(branchId) {
   const branch = allBranches.find(b => b.id === branchId);
+  const fileInput = document.getElementById('branch-image-file');
   if (!branch) return;
+
+  if (fileInput) fileInput.value = '';
+  const rawImg = branch.imagen_url ? String(branch.imagen_url).trim() : '';
+  if (rawImg.startsWith('data:image/')) {
+    uploadedBranchImageDataUrl = rawImg;
+    document.getElementById('branch-image-url').value = '';
+    updateBranchImageControls('Imagen local cargada');
+  } else {
+    uploadedBranchImageDataUrl = '';
+    document.getElementById('branch-image-url').value = rawImg;
+    updateBranchImageControls('');
+  }
 
   document.getElementById('branch-edit-id').value = String(branch.id);
   document.getElementById('branch-name').value = branch.nombre || '';
@@ -290,6 +400,7 @@ function loadBranchIntoForm(branchId) {
   document.getElementById('branch-form-title').textContent = `Editando · ${branch.nombre}`;
   document.getElementById('btn-save-branch').textContent = 'Actualizar Sucursal';
   document.getElementById('btn-cancel-branch-edit').style.display = 'inline-flex';
+  updateBranchImagePreview();
   document.getElementById('branch-name').focus();
 }
 
@@ -300,6 +411,7 @@ async function handleBranchSubmit(e) {
   const codigo = document.getElementById('branch-code').value.trim();
   const ubicacion = document.getElementById('branch-location').value.trim();
   const pin_acceso = document.getElementById('branch-pin').value.trim();
+  const imagen_url = uploadedBranchImageDataUrl || document.getElementById('branch-image-url').value.trim();
   const activa = document.getElementById('branch-active').checked;
   const saveBtn = document.getElementById('btn-save-branch');
 
@@ -313,8 +425,8 @@ async function handleBranchSubmit(e) {
     const url = editId ? `${API_BASE}/admin/cafeterias/${editId}` : `${API_BASE}/admin/cafeterias`;
     const method = editId ? 'PUT' : 'POST';
     const payload = editId
-      ? { nombre, ubicacion, pin_acceso, activa }
-      : { nombre, codigo, ubicacion, pin_acceso, activa };
+      ? { nombre, ubicacion, pin_acceso, imagen_url, activa }
+      : { nombre, codigo, ubicacion, pin_acceso, imagen_url, activa };
 
     const res = await adminFetch(url, {
       method,
@@ -620,6 +732,60 @@ function setupAdminEvents() {
   const cancelBranchBtn = document.getElementById('btn-cancel-branch-edit');
   if (cancelBranchBtn) cancelBranchBtn.addEventListener('click', resetBranchForm);
 
+  const btnSelectBranchImg = document.getElementById('btn-select-branch-image');
+  const branchFileInput = document.getElementById('branch-image-file');
+  const btnClearBranchImg = document.getElementById('btn-clear-branch-image');
+  const branchUrlInput = document.getElementById('branch-image-url');
+
+  if (btnSelectBranchImg && branchFileInput) {
+    btnSelectBranchImg.addEventListener('click', () => {
+      branchFileInput.click();
+    });
+  }
+
+  if (branchFileInput) {
+    branchFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Selecciona un archivo de imagen válido');
+        branchFileInput.value = '';
+        return;
+      }
+      try {
+        const compressed = await compressBranchImageToDataUrl(file, 800, 0.8);
+        uploadedBranchImageDataUrl = compressed;
+        if (branchUrlInput) branchUrlInput.value = '';
+        const approxKb = Math.max(1, Math.round((compressed.length * 3) / 4 / 1024));
+        updateBranchImageControls(`${file.name} (${approxKb} KB)`);
+        updateBranchImagePreview();
+      } catch (err) {
+        showToast(err.message || 'No se pudo procesar la imagen');
+      }
+    });
+  }
+
+  if (btnClearBranchImg) {
+    btnClearBranchImg.addEventListener('click', () => {
+      uploadedBranchImageDataUrl = '';
+      if (branchFileInput) branchFileInput.value = '';
+      if (branchUrlInput) branchUrlInput.value = '';
+      updateBranchImageControls('');
+      updateBranchImagePreview();
+    });
+  }
+
+  if (branchUrlInput) {
+    branchUrlInput.addEventListener('input', () => {
+      if (branchUrlInput.value.trim()) {
+        uploadedBranchImageDataUrl = '';
+        if (branchFileInput) branchFileInput.value = '';
+      }
+      updateBranchImageControls('');
+      updateBranchImagePreview();
+    });
+  }
+
   const refreshBranchesBtn = document.getElementById('btn-refresh-branches');
   if (refreshBranchesBtn) {
     refreshBranchesBtn.addEventListener('click', () => {
@@ -676,6 +842,7 @@ function setupAdminEvents() {
 
 document.addEventListener('DOMContentLoaded', async () => {
   syncPadronRoleLabels();
+  updateBranchImagePreview();
   setupAdminEvents();
   await restoreAdminSession();
 });
