@@ -22,7 +22,6 @@ let vendorCafeteria = null;
 let allOrders = [];
 let allProducts = [];
 let allCategories = [];
-let allPadronStudents = [];
 let shiftSummary = null;
 let currentFilter = 'todas';
 let activeTab = 'comandas';
@@ -61,7 +60,6 @@ function clearSession() {
   vendorCafeteria = null;
   allOrders = [];
   allProducts = [];
-  allPadronStudents = [];
   shiftSummary = null;
   if (autoRefreshTimer) {
     clearInterval(autoRefreshTimer);
@@ -115,7 +113,6 @@ function showWorkspace() {
   fetchOrders();
   fetchProducts();
   fetchShiftSummary();
-  fetchPadronStudents();
 
   if (autoRefreshTimer) clearInterval(autoRefreshTimer);
   autoRefreshTimer = setInterval(() => {
@@ -885,126 +882,6 @@ function renderCaja() {
   `).join('');
 }
 
-async function fetchPadronStudents() {
-  if (!vendorToken) return;
-  try {
-    const res = await vendorFetch(`${API_BASE}/admin/padron`);
-    if (!res.ok) throw new Error('Error al consultar padrón');
-    const data = await res.json();
-    allPadronStudents = Array.isArray(data.students) ? data.students : [];
-    renderPadronTable();
-  } catch (err) {
-    console.error(err);
-  }
-}
-
-function renderPadronTable() {
-  const wrap = document.getElementById('vendor-padron-table-wrap');
-  const countEl = document.getElementById('padron-total-count');
-  const searchInput = document.getElementById('padron-search-input');
-  if (!wrap) return;
-
-  const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
-  let list = [...allPadronStudents];
-  if (query) {
-    list = list.filter(s =>
-      s.numero_control.toLowerCase().includes(query) ||
-      s.nombre_completo.toLowerCase().includes(query) ||
-      (s.carrera && s.carrera.toLowerCase().includes(query))
-    );
-  }
-
-  if (countEl) {
-    countEl.textContent = `${list.length} ${list.length === 1 ? 'alumno' : 'alumnos'}`;
-  }
-
-  if (list.length === 0) {
-    wrap.innerHTML = '<div class="empty-orders-state"><p>No hay estudiantes que coincidan con el filtro.</p></div>';
-    return;
-  }
-
-  wrap.innerHTML = `
-    <table class="orders-table">
-      <thead>
-        <tr>
-          <th>No. Control</th>
-          <th>Nombre Completo</th>
-          <th>Carrera</th>
-          <th>Beca</th>
-          <th>Pony Puntos</th>
-          <th>Perfil</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${list.map(st => `
-          <tr>
-            <td><span class="order-folio-badge">${escapeHtml(st.numero_control)}</span></td>
-            <td><strong>${escapeHtml(st.nombre_completo)}</strong></td>
-            <td>${escapeHtml(st.carrera || 'IT Morelia')}</td>
-            <td>
-              <span class="meta-tag ${st.tiene_beca ? 'meta-beca' : 'meta-general'}">
-                ${st.tiene_beca ? (st.beca_disponible_hoy ? 'Beca Activa' : 'Usada Hoy') : 'Sin Beca'}
-              </span>
-            </td>
-            <td class="order-price">${parseInt(st.pony_puntos || 0, 10)} pts</td>
-            <td>
-              <span class="vendor-status-pill ${st.tiene_perfil ? 'status-lista' : 'status-pendiente'}">
-                ${st.tiene_perfil ? 'Activado' : 'Pendiente'}
-              </span>
-            </td>
-          </tr>
-        `).join('')}
-      </tbody>
-    </table>
-  `;
-}
-
-async function handlePadronFormSubmit(e) {
-  e.preventDefault();
-  const controlEl = document.getElementById('padron-control');
-  const nombreEl = document.getElementById('padron-nombre');
-  const carreraEl = document.getElementById('padron-carrera');
-  const puntosEl = document.getElementById('padron-puntos');
-  const becaEl = document.getElementById('padron-beca');
-  const saveBtn = document.getElementById('btn-save-padron');
-
-  const payload = {
-    numero_control: controlEl ? controlEl.value.trim().toUpperCase() : '',
-    nombre_completo: nombreEl ? nombreEl.value.trim() : '',
-    carrera: carreraEl ? carreraEl.value.trim() : '',
-    pony_puntos: puntosEl ? Math.max(0, parseInt(puntosEl.value, 10) || 0) : 0,
-    tiene_beca: becaEl ? becaEl.checked : false
-  };
-
-  if (!payload.numero_control || !payload.nombre_completo) {
-    showToast('Número de Control y Nombre Completo son obligatorios');
-    return;
-  }
-
-  if (saveBtn) saveBtn.disabled = true;
-  try {
-    const res = await vendorFetch(`${API_BASE}/admin/padron`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    if (!res.ok || !data.success) {
-      throw new Error(data.error || 'No se pudo registrar el alumno');
-    }
-    showToast(`Alumno ${data.student.numero_control} agregado al padrón`);
-    e.target.reset();
-    if (puntosEl) puntosEl.value = '0';
-    await fetchPadronStudents();
-  } catch (err) {
-    if (err.message !== 'Sesión expirada') {
-      showToast(err.message || 'Error al guardar alumno');
-    }
-  } finally {
-    if (saveBtn) saveBtn.disabled = false;
-  }
-}
-
 function setupVendorTabs() {
   const loginForm = document.getElementById('vendor-login-form');
   if (loginForm) {
@@ -1061,9 +938,6 @@ function setupVendorTabs() {
         fetchProducts();
       } else if (activeTab === 'caja') {
         fetchShiftSummary();
-      } else if (activeTab === 'padron') {
-        renderPadronTable();
-        fetchPadronStudents();
       } else if (activeTab === 'comandas') {
         renderOrders();
         fetchOrders();
@@ -1111,26 +985,6 @@ function setupVendorTabs() {
       fetchShiftSummary();
       showToast('Arqueo actualizado');
     });
-  }
-
-  const btnRefreshPadron = document.getElementById('btn-refresh-padron');
-  if (btnRefreshPadron) {
-    btnRefreshPadron.addEventListener('click', () => {
-      fetchPadronStudents();
-      showToast('Padrón actualizado');
-    });
-  }
-
-  const padronSearch = document.getElementById('padron-search-input');
-  if (padronSearch) {
-    padronSearch.addEventListener('input', () => {
-      renderPadronTable();
-    });
-  }
-
-  const padronForm = document.getElementById('padron-create-form');
-  if (padronForm) {
-    padronForm.addEventListener('submit', handlePadronFormSubmit);
   }
 
   const searchInput = document.getElementById('menu-search-input');

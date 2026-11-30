@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PonyCafe - Consola de Administración</title>
+  <link rel="icon" type="image/jpeg" href="PonyCafe_LOGO.jpg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="app-shell vendor-page">
+
+  <section id="admin-lock-screen" class="vendor-lock-screen" aria-label="Acceso administrativo protegido">
+    <div class="vendor-lock-card">
+      <div class="vendor-lock-brand">
+        <img src="PonyCafe_LOGO.jpg" alt="PonyCafe" class="vendor-lock-logo">
+        <div>
+          <h1 class="vendor-lock-title">Administración ITM</h1>
+          <p class="vendor-lock-subtitle">Gestión de sucursales y Padrón Institucional de PonyCafe</p>
+        </div>
+      </div>
+
+      <form id="admin-login-form" class="vendor-login-form" autocomplete="off">
+        <div class="form-group">
+          <label for="admin-login-pin">Contraseña / PIN de Administrador</label>
+          <input
+            type="password"
+            id="admin-login-pin"
+            class="form-control pin-input"
+            placeholder="••••"
+            required
+          >
+        </div>
+
+        <p id="admin-login-error" class="vendor-login-error" role="alert" style="display: none;"></p>
+
+        <button type="submit" id="btn-admin-login" class="btn-checkout">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Acceder al Panel</span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <div id="admin-workspace" class="vendor-workspace" style="display: none;">
+    <div class="site-header-bar">
+      <header class="app-header">
+        <div class="brand-wrapper">
+          <img src="PonyCafe_LOGO.jpg" alt="PonyCafe" class="brand-logo">
+          <div class="header-titles">
+            <h1 class="site-title">PonyCafe Admin</h1>
+            <p class="site-subtitle">Administración Central · IT Morelia</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <span class="vendor-branch-pill">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Administrador</span>
+          </span>
+          <button type="button" id="btn-admin-logout" class="btn-vendor-logout">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Cerrar Sesión</span>
+          </button>
+        </div>
+      </header>
+    </div>
+
+    <div class="app-container vendor-page">
+
+      <nav class="vendor-nav-tabs" aria-label="Módulos administrativos">
+        <button type="button" class="vendor-tab-btn active" data-admin-tab="sucursales">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Gestión de Sucursales</span>
+          <span class="tab-counter" id="admin-branches-count">0</span>
+        </button>
+        <button type="button" class="vendor-tab-btn" data-admin-tab="padron">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Padrón Institucional</span>
+          <span class="tab-counter" id="admin-padron-count">0</span>
+        </button>
+      </nav>
+
+      <main class="vendor-main">
+
+        <section id="admin-tab-sucursales" class="vendor-tab-content active">
+          <div class="menu-control-header">
+            <div>
+              <h2 class="section-title">Gestión de Sucursales del Campus</h2>
+              <p class="vendor-hint">Crea nuevas cafeterías, actualiza PIN de acceso de 4 dígitos, ubicación o estado activo.</p>
+            </div>
+            <div class="menu-header-actions">
+              <button type="button" class="btn-refresh-vendor" id="btn-refresh-branches">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                <span>Actualizar</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="padron-layout">
+            <form id="branch-form" class="padron-form-card" autocomplete="off">
+              <div class="admin-form-head">
+                <h3 class="caja-subhead" id="branch-form-title">Nueva Sucursal</h3>
+                <button type="button" id="btn-cancel-branch-edit" class="btn-clear-img" style="display: none;">Cancelar</button>
+              </div>
+              <input type="hidden" id="branch-edit-id" value="">
+
+              <div class="form-group">
+                <label for="branch-name">Nombre de la Cafetería</label>
+                <input type="text" id="branch-name" class="form-control" placeholder="Ej. Cafetería Edificio K" required>
+              </div>
+
+              <div class="form-group">
+                <label for="branch-code">Código Único</label>
+                <input type="text" id="branch-code" class="form-control" placeholder="Ej. edificio-k" required>
+              </div>
+
+              <div class="form-group">
+                <label for="branch-location">Ubicación (opcional)</label>
+                <input type="text" id="branch-location" class="form-control" placeholder="Ej. Edificio K · Planta Baja">
+              </div>
+
+              <div class="form-group">
+                <label for="branch-pin">PIN de Acceso de Barra (4 dígitos)</label>
+                <input type="text" id="branch-pin" class="form-control tabular" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Ej. 5555" required>
+              </div>
+
+              <div class="form-group-checkbox">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="branch-active" checked>
+                  <span>Sucursal activa y visible para pedidos</span>
+                </label>
+              </div>
+
+              <button type="submit" id="btn-save-branch" class="btn-vendor-save">Guardar Sucursal</button>
+            </form>
+
+            <div class="padron-list-card">
+              <div class="padron-list-head">
+                <h3 class="caja-subhead">Sucursales Registradas</h3>
+                <span class="meta-tag meta-general" id="branches-summary-badge">0 sucursales</span>
+              </div>
+              <div id="admin-branches-wrap" class="orders-table-wrapper">
+                <div class="loading-state">Cargando sucursales...</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="admin-tab-padron" class="vendor-tab-content">
+          <div class="menu-control-header">
+            <div>
+              <h2 class="section-title">Padrón Institucional (Alumnos y Profesores)</h2>
+              <p class="vendor-hint">Administra miembros autorizados, Beca Alimenticia diaria y saldo de Pony Puntos.</p>
+            </div>
+            <div class="menu-header-actions">
+              <select id="padron-role-filter" class="form-control admin-role-filter" aria-label="Filtrar por rol">
+                <option value="todos">Todos los roles</option>
+                <option value="Alumno">Alumnos</option>
+                <option value="Profesor">Profesores</option>
+              </select>
+              <input type="text" id="admin-padron-search" placeholder="Buscar por control, nombre o carrera..." class="search-input vendor-search">
+              <button type="button" class="btn-refresh-vendor" id="btn-refresh-padron">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                <span>Actualizar</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="padron-layout">
+            <form id="admin-padron-form" class="padron-form-card" autocomplete="off">
+              <div class="admin-form-head">
+                <h3 class="caja-subhead" id="padron-form-title">Alta en Padrón</h3>
+                <button type="button" id="btn-cancel-padron-edit" class="btn-clear-img" style="display: none;">Cancelar</button>
+              </div>
+              <input type="hidden" id="padron-edit-control" value="">
+
+              <div class="form-group">
+                <label for="padron-tipo">Rol Institucional</label>
+                <select id="padron-tipo" class="form-control" required>
+                  <option value="Alumno">Alumno</option>
+                  <option value="Profesor">Profesor</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="padron-control" id="padron-control-label">Número de Control</label>
+                <input type="text" id="padron-control" class="form-control" placeholder="Ej. 22120999" maxlength="20" required>
+              </div>
+
+              <div class="form-group">
+                <label for="padron-nombre">Nombre Completo</label>
+                <input type="text" id="padron-nombre" class="form-control" placeholder="Ej. Sofía Ramírez Torres" required>
+              </div>
+
+              <div class="form-group">
+                <label for="padron-carrera" id="padron-carrera-label">Carrera</label>
+                <input type="text" id="padron-carrera" class="form-control" placeholder="Ej. Ingeniería en Sistemas Computacionales">
+              </div>
+
+              <div class="form-group">
+                <label for="padron-puntos">Pony Puntos</label>
+                <input type="number" id="padron-puntos" class="form-control tabular" min="0" step="1" value="0">
+              </div>
+
+              <div class="form-group-checkbox">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="padron-beca">
+                  <span>Tiene Beca Alimenticia (20% diario)</span>
+                </label>
+              </div>
+
+              <div class="form-group-checkbox" id="padron-activo-wrap" style="display: none;">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="padron-activo" checked>
+                  <span>Usuario activo en el padrón</span>
+                </label>
+              </div>
+
+              <button type="submit" id="btn-save-padron" class="btn-vendor-save">Registrar en Padrón</button>
+            </form>
+
+            <div class="padron-list-card">
+              <div class="padron-list-head">
+                <h3 class="caja-subhead">Miembros Registrados</h3>
+                <span class="meta-tag meta-general" id="admin-padron-summary">0 registros</span>
+              </div>
+              <div id="admin-padron-wrap" class="orders-table-wrapper">
+                <div class="loading-state">Cargando padrón institucional...</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+    </div>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

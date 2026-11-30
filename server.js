@@ -14,6 +14,7 @@ const PORT = process.env.PORT || 3000;
 
 const vendorSessions = new Map();
 const studentSessions = new Map();
+const adminSessions = new Map();
 
 app.use(cors());
 app.use(express.json({ limit: '2mb' }));
@@ -48,6 +49,25 @@ function requireStudentAuth(req, res, next) {
   }
   req.studentSession = studentSessions.get(token);
   req.studentControl = req.studentSession.numero_control;
+  next();
+}
+
+function verifyAdminSecret(inputPin) {
+  const expected = String(process.env.ADMIN_PIN || '2026').trim();
+  const provided = String(inputPin || '').trim();
+  if (!provided || !expected) return false;
+  const bufA = Buffer.from(provided);
+  const bufB = Buffer.from(expected);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function requireAdminAuth(req, res, next) {
+  const token = extractBearerToken(req, 'x-admin-token');
+  if (!token || !adminSessions.has(token)) {
+    return res.status(401).json({ success: false, error: 'Sesión de administrador requerida o expirada' });
+  }
+  req.adminSession = adminSessions.get(token);
   next();
 }
 
@@ -192,7 +212,62 @@ app.get('/api/students/account/:numero_control', async (req, res) => {
   }
 });
 
-app.get('/api/admin/padron', requireVendorAuth, async (req, res) => {
+app.post('/api/admin/login', (req, res) => {
+  const { pin, password } = req.body;
+  const secret = pin !== undefined ? pin : password;
+  if (!secret || !String(secret).trim()) {
+    return res.status(400).json({ success: false, error: 'Ingresa el PIN o contraseña de administrador.' });
+  }
+  if (!verifyAdminSecret(secret)) {
+    return res.status(401).json({ success: false, error: 'PIN de administrador incorrecto.' });
+  }
+  const token = crypto.randomBytes(24).toString('hex');
+  adminSessions.set(token, { token, createdAt: Date.now() });
+  res.json({ success: true, token });
+});
+
+app.post('/api/admin/logout', (req, res) => {
+  const token = extractBearerToken(req, 'x-admin-token');
+  if (token) {
+    adminSessions.delete(token);
+  }
+  res.json({ success: true });
+});
+
+app.get('/api/admin/session', requireAdminAuth, (req, res) => {
+  res.json({ success: true, authenticated: true });
+});
+
+app.get('/api/admin/cafeterias', requireAdminAuth, async (req, res) => {
+  try {
+    const cafeterias = await db.getAllCafeteriasAdmin();
+    res.json({ success: true, cafeterias });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+app.post('/api/admin/cafeterias', requireAdminAuth, async (req, res) => {
+  try {
+    const cafeteria = await db.createCafeteriaAdmin(req.body);
+    res.status(201).json({ success: true, cafeteria });
+  } catch (error) {
+    const status = error.statusCode || 500;
+    res.status(status).json({ success: false, error: error.message });
+  }
+});
+
+app.put('/api/admin/cafeterias/:id', requireAdminAuth, async (req, res) => {
+  try {
+    const cafeteria = await db.updateCafeteriaAdmin(req.params.id, req.body);
+    res.json({ success: true, cafeteria });
+  } catch (error) {
+    const status = error.statusCode || 500;
+    res.status(status).json({ success: false, error: error.message });
+  }
+});
+
+app.get('/api/admin/padron', requireAdminAuth, async (req, res) => {
   try {
     const students = await db.listPadronStudents();
     res.json({ success: true, students });
@@ -201,17 +276,38 @@ app.get('/api/admin/padron', requireVendorAuth, async (req, res) => {
   }
 });
 
-app.post('/api/admin/padron', requireVendorAuth, async (req, res) => {
+app.post('/api/admin/padron', requireAdminAuth, async (req, res) => {
   try {
-    const { numero_control, nombre_completo, carrera, tiene_beca, pony_puntos } = req.body;
+    const { numero_control, tipo, nombre_completo, carrera, tiene_beca, pony_puntos } = req.body;
     const student = await db.createPadronStudent({
       numero_control,
+      tipo,
       nombre_completo,
       carrera,
       tiene_beca,
       pony_puntos
     });
     res.status(201).json({ success: true, student });
+  } catch (error) {
+    const status = error.statusCode || 500;
+    res.status(status).json({ success: false, error: error.message });
+  }
+});
+
+app.put('/api/admin/padron/:numero_control', requireAdminAuth, async (req, res) => {
+  try {
+    const student = await db.updatePadronStudent(req.params.numero_control, req.body);
+    res.json({ success: true, student });
+  } catch (error) {
+    const status = error.statusCode || 500;
+    res.status(status).json({ success: false, error: error.message });
+  }
+});
+
+app.delete('/api/admin/padron/:numero_control', requireAdminAuth, async (req, res) => {
+  try {
+    const result = await db.deletePadronStudent(req.params.numero_control);
+    res.json(result);
   } catch (error) {
     const status = error.statusCode || 500;
     res.status(status).json({ success: false, error: error.message });

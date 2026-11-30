@@ -134,17 +134,11 @@ let fallbackProducts = [
 let fallbackOrders = [];
 
 let fallbackPadron = [
-  { numero_control: '22120666', nombre_completo: 'Luis Humberto Hernández', carrera: 'Ingeniería en Sistemas Computacionales', tiene_beca: true, activo: true, pony_puntos_iniciales: 120, ultima_beca_fecha: null, creado_en: new Date().toISOString() },
-  { numero_control: '22120689', nombre_completo: 'María Fernanda López', carrera: 'Ingeniería Industrial', tiene_beca: true, activo: true, pony_puntos_iniciales: 60, ultima_beca_fecha: null, creado_en: new Date().toISOString() },
-  { numero_control: '2024TEST', nombre_completo: 'Juan Pablo Pérez', carrera: 'Ingeniería Mecatrónica', tiene_beca: true, activo: true, pony_puntos_iniciales: 250, ultima_beca_fecha: null, creado_en: new Date().toISOString() },
-  { numero_control: '2024PONY', nombre_completo: 'Carlos Mendoza', carrera: 'Ingeniería Bioquímica', tiene_beca: false, activo: true, pony_puntos_iniciales: 300, ultima_beca_fecha: null, creado_en: new Date().toISOString() },
-  { numero_control: '2024BECA', nombre_completo: 'Ana Sofía Rodríguez', carrera: 'Ingeniería en Gestión Empresarial', tiene_beca: true, activo: true, pony_puntos_iniciales: 180, ultima_beca_fecha: null, creado_en: new Date().toISOString() }
+  { numero_control: '22120666', tipo: 'Alumno', nombre_completo: 'Luis Humberto Hernández', carrera: 'Ingeniería en Sistemas Computacionales', tiene_beca: true, activo: true, pony_puntos_iniciales: 120, ultima_beca_fecha: null, creado_en: new Date().toISOString() },
+  { numero_control: '22120689', tipo: 'Alumno', nombre_completo: 'María Fernanda López', carrera: 'Ingeniería Industrial', tiene_beca: true, activo: true, pony_puntos_iniciales: 60, ultima_beca_fecha: null, creado_en: new Date().toISOString() }
 ];
 
-let fallbackProfiles = [
-  { id: 1, numero_control: '2024TEST', password_hash: hashPassword('pony1234'), pony_puntos: 250, ultima_beca_fecha: null, creado_en: new Date().toISOString() },
-  { id: 2, numero_control: '2024PONY', password_hash: hashPassword('pony1234'), pony_puntos: 300, ultima_beca_fecha: null, creado_en: new Date().toISOString() }
-];
+let fallbackProfiles = [];
 
 function getLocalDateString(value = new Date()) {
   if (!value) return null;
@@ -228,6 +222,7 @@ function buildPublicStudent(padronRow, profileRow, todayLocal) {
     id: profileRow ? profileRow.id : null,
     numero_control: padronRow.numero_control,
     matricula: padronRow.numero_control,
+    tipo: padronRow.tipo || 'Alumno',
     nombre_completo: padronRow.nombre_completo,
     nombre: padronRow.nombre_completo,
     carrera: padronRow.carrera || 'Instituto Tecnológico de Morelia',
@@ -327,6 +322,7 @@ async function initDb() {
     await client.query(`
       CREATE TABLE IF NOT EXISTS padron_estudiantes (
         numero_control VARCHAR(20) PRIMARY KEY,
+        tipo VARCHAR(30) DEFAULT 'Alumno',
         nombre_completo VARCHAR(120) NOT NULL,
         carrera VARCHAR(100),
         tiene_beca BOOLEAN NOT NULL DEFAULT FALSE,
@@ -352,12 +348,8 @@ async function initDb() {
       await client.query(
         `INSERT INTO cafeterias (id, nombre, codigo, ubicacion, imagen_url, pin_acceso, activa)
          VALUES ($1, $2, $3, NULL, $4, $5, $6)
-         ON CONFLICT (codigo) DO UPDATE SET nombre = EXCLUDED.nombre, ubicacion = NULL, imagen_url = EXCLUDED.imagen_url`,
+         ON CONFLICT (codigo) DO NOTHING`,
         [caf.id, caf.nombre, caf.codigo, caf.imagen_url, caf.pin_acceso, caf.activa]
-      );
-      await client.query(
-        'UPDATE cafeterias SET nombre = $1, ubicacion = NULL, imagen_url = $2 WHERE id = $3',
-        [caf.nombre, caf.imagen_url, caf.id]
       );
     }
     await client.query(`SELECT setval(pg_get_serial_sequence('cafeterias', 'id'), COALESCE((SELECT MAX(id) FROM cafeterias), 1), true)`);
@@ -380,6 +372,7 @@ async function initDb() {
       ALTER TABLE ordenes ADD COLUMN IF NOT EXISTS puntos_usados INTEGER NOT NULL DEFAULT 0;
       UPDATE ordenes SET cafeteria_id = 1 WHERE cafeteria_id IS NULL;
 
+      ALTER TABLE padron_estudiantes ADD COLUMN IF NOT EXISTS tipo VARCHAR(30) DEFAULT 'Alumno';
       ALTER TABLE padron_estudiantes ADD COLUMN IF NOT EXISTS pony_puntos_iniciales INTEGER NOT NULL DEFAULT 0;
       ALTER TABLE padron_estudiantes ADD COLUMN IF NOT EXISTS ultima_beca_fecha DATE DEFAULT NULL;
 
@@ -417,19 +410,10 @@ async function initDb() {
 
     for (const st of fallbackPadron) {
       await client.query(
-        `INSERT INTO padron_estudiantes (numero_control, nombre_completo, carrera, tiene_beca, activo, pony_puntos_iniciales)
-         VALUES ($1, $2, $3, $4, $5, $6)
+        `INSERT INTO padron_estudiantes (numero_control, tipo, nombre_completo, carrera, tiene_beca, activo, pony_puntos_iniciales)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
          ON CONFLICT (numero_control) DO NOTHING`,
-        [st.numero_control, st.nombre_completo, st.carrera, st.tiene_beca, st.activo, st.pony_puntos_iniciales]
-      );
-    }
-
-    for (const prof of fallbackProfiles) {
-      await client.query(
-        `INSERT INTO perfiles_estudiantes (numero_control, password_hash, pony_puntos)
-         VALUES ($1, $2, $3)
-         ON CONFLICT (numero_control) DO NOTHING`,
-        [prof.numero_control, prof.password_hash, prof.pony_puntos]
+        [st.numero_control, st.tipo || 'Alumno', st.nombre_completo, st.carrera, st.tiene_beca, st.activo, st.pony_puntos_iniciales]
       );
     }
 
@@ -455,10 +439,127 @@ async function getCafeterias() {
       );
       return res.rows;
     } catch {
-      return initialCafeterias.map(({ pin_acceso, ubicacion, ...pub }) => pub);
+      return initialCafeterias.filter(c => c.activa).map(({ pin_acceso, ubicacion, ...pub }) => pub);
     }
   }
-  return initialCafeterias.map(({ pin_acceso, ubicacion, ...pub }) => pub);
+  return initialCafeterias.filter(c => c.activa).map(({ pin_acceso, ubicacion, ...pub }) => pub);
+}
+
+async function getAllCafeteriasAdmin() {
+  if (isConnected) {
+    try {
+      const res = await pool.query(
+        'SELECT id, nombre, codigo, ubicacion, imagen_url, pin_acceso, activa, creado_en FROM cafeterias ORDER BY id ASC'
+      );
+      return res.rows;
+    } catch {
+      return initialCafeterias.map(c => ({ ...c }));
+    }
+  }
+  return initialCafeterias.map(c => ({ ...c }));
+}
+
+function normalizeBranchCode(code, fallbackName = '') {
+  const base = String(code || fallbackName || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return base.slice(0, 50);
+}
+
+async function createCafeteriaAdmin(data) {
+  const nombre = String(data.nombre || '').trim();
+  const codigo = normalizeBranchCode(data.codigo, nombre);
+  const ubicacion = String(data.ubicacion || '').trim() || null;
+  const pin = String(data.pin_acceso || '').trim();
+  const activa = data.activa !== undefined ? Boolean(data.activa) : true;
+  const imagenUrl = normalizeImageUrl(data.imagen_url) || null;
+
+  if (!nombre) throw createHttpError('El nombre de la cafetería es obligatorio.', 400);
+  if (!codigo) throw createHttpError('El código único de la cafetería es obligatorio.', 400);
+  if (!/^\d{4}$/.test(pin)) throw createHttpError('El PIN de acceso debe ser exactamente de 4 dígitos numéricos.', 400);
+
+  if (isConnected) {
+    const dup = await pool.query(
+      'SELECT id FROM cafeterias WHERE LOWER(codigo) = LOWER($1::text) OR LOWER(nombre) = LOWER($2::text) LIMIT 1',
+      [codigo, nombre]
+    );
+    if (dup.rows.length > 0) {
+      throw createHttpError('Ya existe una cafetería con ese nombre o código único.', 409);
+    }
+    const res = await pool.query(
+      `INSERT INTO cafeterias (nombre, codigo, ubicacion, imagen_url, pin_acceso, activa)
+       VALUES ($1::varchar, $2::varchar, $3::varchar, $4::varchar, $5::varchar, $6::boolean)
+       RETURNING id, nombre, codigo, ubicacion, imagen_url, pin_acceso, activa, creado_en`,
+      [nombre, codigo, ubicacion, imagenUrl, pin, activa]
+    );
+    return res.rows[0];
+  }
+
+  if (initialCafeterias.some(c => c.codigo.toLowerCase() === codigo || c.nombre.toLowerCase() === nombre.toLowerCase())) {
+    throw createHttpError('Ya existe una cafetería con ese nombre o código único.', 409);
+  }
+  const created = {
+    id: initialCafeterias.length ? Math.max(...initialCafeterias.map(c => c.id)) + 1 : 1,
+    nombre,
+    codigo,
+    ubicacion,
+    imagen_url: imagenUrl,
+    pin_acceso: pin,
+    activa
+  };
+  initialCafeterias.push(created);
+  return created;
+}
+
+async function updateCafeteriaAdmin(id, data) {
+  const cafId = parseInt(id, 10);
+  if (isNaN(cafId)) throw createHttpError('Identificador de sucursal inválido.', 400);
+
+  const nombre = data.nombre !== undefined ? String(data.nombre).trim() : undefined;
+  const hasUbicacion = data.ubicacion !== undefined;
+  const ubicacion = hasUbicacion ? (String(data.ubicacion || '').trim() || null) : undefined;
+  const pin = data.pin_acceso !== undefined ? String(data.pin_acceso).trim() : undefined;
+  const activa = data.activa !== undefined ? Boolean(data.activa) : undefined;
+
+  if (nombre !== undefined && !nombre) {
+    throw createHttpError('El nombre de la cafetería no puede quedar vacío.', 400);
+  }
+  if (pin !== undefined && !/^\d{4}$/.test(pin)) {
+    throw createHttpError('El PIN de acceso debe ser exactamente de 4 dígitos numéricos.', 400);
+  }
+
+  if (isConnected) {
+    const res = await pool.query(
+      `UPDATE cafeterias
+       SET nombre = COALESCE($1::varchar, nombre),
+           ubicacion = CASE WHEN $2::boolean THEN $3::varchar ELSE ubicacion END,
+           pin_acceso = COALESCE($4::varchar, pin_acceso),
+           activa = COALESCE($5::boolean, activa)
+       WHERE id = $6::integer
+       RETURNING id, nombre, codigo, ubicacion, imagen_url, pin_acceso, activa, creado_en`,
+      [
+        nombre !== undefined ? nombre : null,
+        hasUbicacion,
+        hasUbicacion ? ubicacion : null,
+        pin !== undefined ? pin : null,
+        activa !== undefined ? activa : null,
+        cafId
+      ]
+    );
+    if (res.rows.length === 0) throw createHttpError('Sucursal no encontrada.', 404);
+    return res.rows[0];
+  }
+
+  const found = initialCafeterias.find(c => c.id === cafId);
+  if (!found) throw createHttpError('Sucursal no encontrada.', 404);
+  if (nombre !== undefined) found.nombre = nombre;
+  if (hasUbicacion) found.ubicacion = ubicacion;
+  if (pin !== undefined) found.pin_acceso = pin;
+  if (activa !== undefined) found.activa = activa;
+  return { ...found };
 }
 
 async function getCafeteriaById(id) {
@@ -747,7 +848,7 @@ async function getStudentAccount(numeroControl) {
   if (isConnected) {
     try {
       const res = await pool.query(
-        `SELECT p.numero_control, p.nombre_completo, p.carrera, p.tiene_beca, p.activo,
+        `SELECT p.numero_control, COALESCE(p.tipo, 'Alumno') AS tipo, p.nombre_completo, p.carrera, p.tiene_beca, p.activo,
                 p.pony_puntos_iniciales,
                 TO_CHAR(p.ultima_beca_fecha, 'YYYY-MM-DD') AS padron_ultima_beca_str,
                 (p.ultima_beca_fecha = CURRENT_DATE) AS padron_beca_usada_hoy,
@@ -800,7 +901,7 @@ async function registerStudentProfile(numeroControl, password) {
     try {
       await client.query('BEGIN');
       const padRes = await client.query(
-        `SELECT numero_control, nombre_completo, carrera, tiene_beca, activo, pony_puntos_iniciales,
+        `SELECT numero_control, COALESCE(tipo, 'Alumno') AS tipo, nombre_completo, carrera, tiene_beca, activo, pony_puntos_iniciales,
                 ultima_beca_fecha, TO_CHAR(ultima_beca_fecha, 'YYYY-MM-DD') AS padron_ultima_beca_str,
                 (ultima_beca_fecha = CURRENT_DATE) AS padron_beca_usada_hoy
          FROM padron_estudiantes
@@ -876,7 +977,7 @@ async function authenticateStudent(numeroControl, password) {
 
   if (isConnected) {
     const res = await pool.query(
-      `SELECT p.numero_control, p.nombre_completo, p.carrera, p.tiene_beca, p.activo,
+      `SELECT p.numero_control, COALESCE(p.tipo, 'Alumno') AS tipo, p.nombre_completo, p.carrera, p.tiene_beca, p.activo,
               p.pony_puntos_iniciales,
               TO_CHAR(p.ultima_beca_fecha, 'YYYY-MM-DD') AS padron_ultima_beca_str,
               (p.ultima_beca_fecha = CURRENT_DATE) AS padron_beca_usada_hoy,
@@ -926,7 +1027,7 @@ async function listPadronStudents() {
   if (isConnected) {
     try {
       const res = await pool.query(
-        `SELECT p.numero_control, p.nombre_completo, p.carrera, p.tiene_beca, p.activo,
+        `SELECT p.numero_control, COALESCE(p.tipo, 'Alumno') AS tipo, p.nombre_completo, p.carrera, p.tiene_beca, p.activo,
                 p.pony_puntos_iniciales, p.creado_en,
                 TO_CHAR(p.ultima_beca_fecha, 'YYYY-MM-DD') AS padron_ultima_beca_str,
                 (p.ultima_beca_fecha = CURRENT_DATE) AS padron_beca_usada_hoy,
@@ -957,46 +1058,53 @@ async function listPadronStudents() {
   });
 }
 
+function normalizeMemberRole(value) {
+  const raw = String(value || '').trim().toLowerCase();
+  return raw === 'profesor' ? 'Profesor' : 'Alumno';
+}
+
 async function createPadronStudent(data) {
   const cleanControl = normalizeControl(data.numero_control);
+  const cleanTipo = normalizeMemberRole(data.tipo);
   const cleanNombre = String(data.nombre_completo || '').trim();
   const cleanCarrera = String(data.carrera || '').trim() || 'Instituto Tecnológico de Morelia';
   const tieneBeca = Boolean(data.tiene_beca);
   const puntosIniciales = Math.max(0, parseInt(data.pony_puntos, 10) || 0);
 
-  if (!cleanControl || cleanControl.length < 4 || cleanControl.length > 20) {
-    throw createHttpError('El Número de Control debe tener entre 4 y 20 caracteres.', 400);
+  if (!cleanControl || cleanControl.length < 3 || cleanControl.length > 20) {
+    throw createHttpError('El Número de Control / Tarjeta debe tener entre 3 y 20 caracteres.', 400);
   }
   if (!cleanNombre) {
-    throw createHttpError('El nombre completo del estudiante es obligatorio.', 400);
+    throw createHttpError('El nombre completo es obligatorio.', 400);
   }
 
   const todayLocal = getLocalDateString();
 
   if (isConnected) {
     const exists = await pool.query(
-      'SELECT numero_control FROM padron_estudiantes WHERE UPPER(numero_control) = $1',
+      'SELECT numero_control FROM padron_estudiantes WHERE UPPER(numero_control) = $1::text',
       [cleanControl]
     );
     if (exists.rows.length > 0) {
-      throw createHttpError(`El Número de Control ${cleanControl} ya existe en el padrón.`, 409);
+      throw createHttpError(`El identificador ${cleanControl} ya existe en el padrón.`, 409);
     }
 
     const res = await pool.query(
-      `INSERT INTO padron_estudiantes (numero_control, nombre_completo, carrera, tiene_beca, activo, pony_puntos_iniciales)
-       VALUES ($1, $2, $3, $4, true, $5)
+      `INSERT INTO padron_estudiantes (numero_control, tipo, nombre_completo, carrera, tiene_beca, activo, pony_puntos_iniciales)
+       VALUES ($1::varchar, $2::varchar, $3::varchar, $4::varchar, $5::boolean, true, $6::integer)
        RETURNING *`,
-      [cleanControl, cleanNombre, cleanCarrera, tieneBeca, puntosIniciales]
+      [cleanControl, cleanTipo, cleanNombre, cleanCarrera, tieneBeca, puntosIniciales]
     );
     return buildPublicStudent(res.rows[0], null, todayLocal);
   }
 
   if (fallbackPadron.some(p => p.numero_control.toUpperCase() === cleanControl)) {
-    throw createHttpError(`El Número de Control ${cleanControl} ya existe en el padrón.`, 409);
+    throw createHttpError(`El identificador ${cleanControl} ya existe en el padrón.`, 409);
   }
 
   const entry = {
     numero_control: cleanControl,
+    tipo: cleanTipo,
     nombre_completo: cleanNombre,
     carrera: cleanCarrera,
     tiene_beca: tieneBeca,
@@ -1007,6 +1115,169 @@ async function createPadronStudent(data) {
   };
   fallbackPadron.unshift(entry);
   return buildPublicStudent(entry, null, todayLocal);
+}
+
+async function updatePadronStudent(numeroControl, data) {
+  const cleanControl = normalizeControl(numeroControl);
+  if (!cleanControl) throw createHttpError('Identificador de padrón inválido.', 400);
+
+  const cleanTipo = data.tipo !== undefined ? normalizeMemberRole(data.tipo) : undefined;
+  const cleanNombre = data.nombre_completo !== undefined ? String(data.nombre_completo).trim() : undefined;
+  const cleanCarrera = data.carrera !== undefined ? (String(data.carrera).trim() || 'Instituto Tecnológico de Morelia') : undefined;
+  const tieneBeca = data.tiene_beca !== undefined ? Boolean(data.tiene_beca) : undefined;
+  const activo = data.activo !== undefined ? Boolean(data.activo) : undefined;
+  const hasPuntos = data.pony_puntos !== undefined && data.pony_puntos !== '';
+  const puntosVal = hasPuntos ? Math.max(0, parseInt(data.pony_puntos, 10) || 0) : undefined;
+
+  if (cleanNombre !== undefined && !cleanNombre) {
+    throw createHttpError('El nombre completo no puede quedar vacío.', 400);
+  }
+
+  if (isConnected) {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const upd = await client.query(
+        `UPDATE padron_estudiantes
+         SET tipo = COALESCE($1::varchar, tipo),
+             nombre_completo = COALESCE($2::varchar, nombre_completo),
+             carrera = COALESCE($3::varchar, carrera),
+             tiene_beca = COALESCE($4::boolean, tiene_beca),
+             activo = COALESCE($5::boolean, activo),
+             pony_puntos_iniciales = COALESCE($6::integer, pony_puntos_iniciales)
+         WHERE UPPER(numero_control) = $7::text
+         RETURNING numero_control`,
+        [
+          cleanTipo !== undefined ? cleanTipo : null,
+          cleanNombre !== undefined ? cleanNombre : null,
+          cleanCarrera !== undefined ? cleanCarrera : null,
+          tieneBeca !== undefined ? tieneBeca : null,
+          activo !== undefined ? activo : null,
+          hasPuntos ? puntosVal : null,
+          cleanControl
+        ]
+      );
+      if (upd.rows.length === 0) {
+        throw createHttpError('Usuario no encontrado en el padrón.', 404);
+      }
+
+      if (hasPuntos) {
+        await client.query(
+          'UPDATE perfiles_estudiantes SET pony_puntos = $1::integer WHERE UPPER(numero_control) = $2::text',
+          [puntosVal, cleanControl]
+        );
+      }
+
+      await client.query('COMMIT');
+      client.release();
+      return await getStudentAccount(cleanControl);
+    } catch (err) {
+      await client.query('ROLLBACK');
+      client.release();
+      throw err;
+    }
+  }
+
+  const found = fallbackPadron.find(p => p.numero_control.toUpperCase() === cleanControl);
+  if (!found) throw createHttpError('Usuario no encontrado en el padrón.', 404);
+  if (cleanTipo !== undefined) found.tipo = cleanTipo;
+  if (cleanNombre !== undefined) found.nombre_completo = cleanNombre;
+  if (cleanCarrera !== undefined) found.carrera = cleanCarrera;
+  if (tieneBeca !== undefined) found.tiene_beca = tieneBeca;
+  if (activo !== undefined) found.activo = activo;
+  if (hasPuntos) {
+    found.pony_puntos_iniciales = puntosVal;
+    const prof = fallbackProfiles.find(pr => pr.numero_control.toUpperCase() === cleanControl);
+    if (prof) prof.pony_puntos = puntosVal;
+  }
+  return await getStudentAccount(cleanControl);
+}
+
+async function deletePadronStudent(numeroControl) {
+  const cleanControl = normalizeControl(numeroControl);
+  if (!cleanControl) throw createHttpError('Identificador de padrón inválido.', 400);
+
+  if (isConnected) {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const existing = await client.query(
+        'SELECT numero_control FROM padron_estudiantes WHERE UPPER(numero_control) = $1::text FOR UPDATE',
+        [cleanControl]
+      );
+      if (existing.rows.length === 0) {
+        throw createHttpError('Usuario no encontrado en el padrón.', 404);
+      }
+
+      const ordersRes = await client.query(
+        'SELECT COUNT(*)::integer AS total FROM ordenes WHERE UPPER(cliente_matricula) = $1::text',
+        [cleanControl]
+      );
+      const orderCount = parseInt(ordersRes.rows[0].total || 0, 10);
+
+      if (orderCount === 0) {
+        await client.query(
+          'DELETE FROM perfiles_estudiantes WHERE UPPER(numero_control) = $1::text',
+          [cleanControl]
+        );
+        await client.query(
+          'DELETE FROM padron_estudiantes WHERE UPPER(numero_control) = $1::text',
+          [cleanControl]
+        );
+        await client.query('COMMIT');
+        client.release();
+        return {
+          success: true,
+          deleted: true,
+          profile_removed: true,
+          message: `Usuario ${cleanControl} y su perfil eliminados correctamente.`
+        };
+      }
+
+      await client.query(
+        'UPDATE padron_estudiantes SET activo = false WHERE UPPER(numero_control) = $1::text',
+        [cleanControl]
+      );
+      await client.query('COMMIT');
+      client.release();
+      return {
+        success: true,
+        deleted: false,
+        deactivated: true,
+        order_count: orderCount,
+        message: `El usuario ${cleanControl} tiene ${orderCount} órdenes registradas. Se desactivó para preservar su perfil e historial.`
+      };
+    } catch (err) {
+      await client.query('ROLLBACK');
+      client.release();
+      throw err;
+    }
+  }
+
+  const idx = fallbackPadron.findIndex(p => p.numero_control.toUpperCase() === cleanControl);
+  if (idx === -1) throw createHttpError('Usuario no encontrado en el padrón.', 404);
+
+  const orderCount = fallbackOrders.filter(o => o.cliente_matricula && o.cliente_matricula.toUpperCase() === cleanControl).length;
+  if (orderCount === 0) {
+    const profIdx = fallbackProfiles.findIndex(pr => pr.numero_control.toUpperCase() === cleanControl);
+    if (profIdx !== -1) fallbackProfiles.splice(profIdx, 1);
+    fallbackPadron.splice(idx, 1);
+    return {
+      success: true,
+      deleted: true,
+      profile_removed: true,
+      message: `Usuario ${cleanControl} y su perfil eliminados correctamente.`
+    };
+  }
+
+  fallbackPadron[idx].activo = false;
+  return {
+    success: true,
+    deleted: false,
+    deactivated: true,
+    order_count: orderCount,
+    message: `El usuario ${cleanControl} tiene ${orderCount} órdenes registradas. Se desactivó para preservar su perfil e historial.`
+  };
 }
 
 async function getOrdersByControl(numeroControl) {
@@ -1767,6 +2038,9 @@ module.exports = {
   VALID_PAYMENT_METHODS,
   initDb,
   getCafeterias,
+  getAllCafeteriasAdmin,
+  createCafeteriaAdmin,
+  updateCafeteriaAdmin,
   getCafeteriaById,
   verifyVendorLogin,
   getCategories,
@@ -1783,6 +2057,8 @@ module.exports = {
   authenticateStudent,
   listPadronStudents,
   createPadronStudent,
+  updatePadronStudent,
+  deletePadronStudent,
   updateOrderStatus,
   toggleProductAvailability,
   getShiftSummary,

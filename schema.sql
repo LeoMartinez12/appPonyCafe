@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS detalle_orden (
 
 CREATE TABLE IF NOT EXISTS padron_estudiantes (
     numero_control VARCHAR(20) PRIMARY KEY,
+    tipo VARCHAR(30) DEFAULT 'Alumno',
     nombre_completo VARCHAR(120) NOT NULL,
     carrera VARCHAR(100),
     tiene_beca BOOLEAN NOT NULL DEFAULT FALSE,
@@ -85,6 +86,7 @@ CREATE TABLE IF NOT EXISTS perfiles_estudiantes (
 );
 
 ALTER TABLE cafeterias ADD COLUMN IF NOT EXISTS imagen_url VARCHAR(255) DEFAULT NULL;
+ALTER TABLE padron_estudiantes ADD COLUMN IF NOT EXISTS tipo VARCHAR(30) DEFAULT 'Alumno';
 ALTER TABLE padron_estudiantes ADD COLUMN IF NOT EXISTS pony_puntos_iniciales INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE padron_estudiantes ADD COLUMN IF NOT EXISTS ultima_beca_fecha DATE DEFAULT NULL;
 
@@ -199,10 +201,7 @@ FROM (VALUES
 WHERE p.cafeteria_id = v.cafeteria_id
   AND LOWER(p.nombre) = LOWER(v.nombre);
 
-INSERT INTO padron_estudiantes (numero_control, nombre_completo, carrera, tiene_beca, activo, pony_puntos_iniciales) VALUES
-('22120666', 'Luis Humberto Hernández', 'Ingeniería en Sistemas Computacionales', true, true, 120),
-('22120689', 'María Fernanda López', 'Ingeniería Industrial', true, true, 60),
-('2024TEST', 'Juan Pablo Pérez', 'Ingeniería Mecatrónica', true, true, 250),
-('2024PONY', 'Carlos Mendoza', 'Ingeniería Bioquímica', false, true, 300),
-('2024BECA', 'Ana Sofía Rodríguez', 'Ingeniería en Gestión Empresarial', true, true, 180)
+INSERT INTO padron_estudiantes (numero_control, tipo, nombre_completo, carrera, tiene_beca, activo, pony_puntos_iniciales) VALUES
+('22120666', 'Alumno', 'Luis Humberto Hernández', 'Ingeniería en Sistemas Computacionales', true, true, 120),
+('22120689', 'Alumno', 'María Fernanda López', 'Ingeniería Industrial', true, true, 60)
 ON CONFLICT (numero_control) DO NOTHING;

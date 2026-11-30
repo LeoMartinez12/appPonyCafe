@@ -4247,3 +4247,56 @@ button:disabled {
   color: var(--emerald-700);
   font-variant-numeric: tabular-nums;
 }
+
+.admin-form-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.admin-role-filter {
+  width: auto;
+  min-width: 10.5rem;
+}
+
+.admin-cell-sub {
+  font-size: 0.74rem;
+  color: var(--stone-500);
+  margin-top: 0.12rem;
+}
+
+.admin-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.btn-admin-toggle {
+  padding: 0.4rem 0.68rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1px solid var(--stone-300);
+  background-color: var(--white);
+  color: var(--stone-700);
+}
+
+.btn-admin-toggle.is-off-action:hover {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+  color: var(--red-700);
+}
+
+.btn-admin-toggle.is-on-action {
+  background-color: #ecfdf5;
+  border-color: #a7f3d0;
+  color: var(--emerald-700);
+}
+
+.btn-admin-toggle.is-on-action:hover {
+  background-color: var(--emerald-700);
+  border-color: var(--emerald-700);
+  color: var(--white);
+}

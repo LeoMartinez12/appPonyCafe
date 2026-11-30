@@ -76,20 +76,7 @@ async function run() {
     const schemaSql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf-8');
     await appClient.query(schemaSql);
 
-    const demoProfiles = [
-      { numero_control: '2024TEST', pass: 'pony1234', puntos: 250 },
-      { numero_control: '2024PONY', pass: 'pony1234', puntos: 300 }
-    ];
-    for (const demo of demoProfiles) {
-      await appClient.query(
-        `INSERT INTO perfiles_estudiantes (numero_control, password_hash, pony_puntos)
-         VALUES ($1, $2, $3)
-         ON CONFLICT (numero_control) DO NOTHING`,
-        [demo.numero_control, hashPassword(demo.pass), demo.puntos]
-      );
-    }
-
-    console.log('Tablas, cafeterías, padrón de estudiantes, perfiles y Pony Puntos actualizados correctamente.');
+    console.log('Tablas, cafeterías, padrón institucional y Pony Puntos actualizados correctamente.');
   } catch (err) {
     console.error('Error al aplicar el esquema:', err.message);
   } finally {
