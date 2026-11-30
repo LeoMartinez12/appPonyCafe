@@ -4,11 +4,13 @@ require('dotenv').config();
 
 const pool = new Pool({
   host: process.env.PGHOST || 'localhost',
-  port: parseInt(process.env.PGPORT || '5432', 10),
+  port: process.env.PGPORT || 5432,
   user: process.env.PGUSER || 'postgres',
-  password: process.env.PGPASSWORD || 'postgres',
+  password: process.env.PGPASSWORD,
   database: process.env.PGDATABASE || 'ponycafe',
-  connectionTimeoutMillis: 3000
+  ssl: process.env.PGSSLMODE === 'require' || (process.env.PGHOST && process.env.PGHOST !== 'localhost')
+    ? { rejectUnauthorized: false }
+    : false
 });
 
 let isConnected = false;
