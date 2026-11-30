@@ -280,7 +280,7 @@ async function initDb() {
         precio NUMERIC(10, 2) NOT NULL CHECK (precio >= 0),
         disponible BOOLEAN DEFAULT TRUE,
         es_especialidad BOOLEAN DEFAULT FALSE,
-        imagen_url VARCHAR(255) DEFAULT NULL,
+        imagen_url TEXT DEFAULT NULL,
         creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
@@ -365,7 +365,8 @@ async function initDb() {
     await client.query(`
       ALTER TABLE productos ADD COLUMN IF NOT EXISTS cafeteria_id INTEGER REFERENCES cafeterias(id) ON DELETE CASCADE;
       ALTER TABLE productos ADD COLUMN IF NOT EXISTS es_especialidad BOOLEAN DEFAULT FALSE;
-      ALTER TABLE productos ADD COLUMN IF NOT EXISTS imagen_url VARCHAR(255) DEFAULT NULL;
+      ALTER TABLE productos ADD COLUMN IF NOT EXISTS imagen_url TEXT DEFAULT NULL;
+      ALTER TABLE productos ALTER COLUMN imagen_url TYPE TEXT;
       UPDATE productos SET cafeteria_id = 1 WHERE cafeteria_id IS NULL;
 
       ALTER TABLE ordenes ADD COLUMN IF NOT EXISTS cafeteria_id INTEGER REFERENCES cafeterias(id) ON DELETE SET NULL;
@@ -399,7 +400,7 @@ async function initDb() {
     for (const prod of fallbackProducts) {
       await client.query(
         `INSERT INTO productos (cafeteria_id, categoria_id, nombre, descripcion, precio, disponible, es_especialidad, imagen_url)
-         SELECT $1::integer, $2::integer, $3::varchar, $4::text, $5::numeric, $6::boolean, $7::boolean, $8::varchar
+         SELECT $1::integer, $2::integer, $3::varchar, $4::text, $5::numeric, $6::boolean, $7::boolean, $8::text
          WHERE NOT EXISTS (
            SELECT 1 FROM productos WHERE cafeteria_id = $1::integer AND LOWER(nombre) = LOWER($3::varchar)
          )`,
@@ -407,7 +408,7 @@ async function initDb() {
       );
       await client.query(
         `UPDATE productos
-         SET imagen_url = COALESCE(NULLIF(TRIM(imagen_url), ''), $1::varchar),
+         SET imagen_url = COALESCE(NULLIF(TRIM(imagen_url), ''), $1::text),
              es_especialidad = CASE WHEN es_especialidad IS TRUE THEN TRUE ELSE $2::boolean END
          WHERE cafeteria_id = $3::integer AND LOWER(nombre) = LOWER($4::text)`,
         [prod.imagen_url, prod.es_especialidad, prod.cafeteria_id, prod.nombre]
@@ -651,7 +652,7 @@ async function updateProduct(id, cafeteriaId, prod) {
            precio = COALESCE($4::numeric, precio),
            disponible = COALESCE($5::boolean, disponible),
            es_especialidad = COALESCE($6::boolean, es_especialidad),
-           imagen_url = CASE WHEN $7::boolean THEN $8::varchar ELSE imagen_url END
+           imagen_url = CASE WHEN $7::boolean THEN $8::text ELSE imagen_url END
        WHERE id = $9::integer AND cafeteria_id = $10::integer
        RETURNING id, cafeteria_id, categoria_id, nombre, descripcion, precio::float, disponible, es_especialidad, imagen_url`,
       [

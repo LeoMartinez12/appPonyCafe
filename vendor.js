@@ -28,6 +28,7 @@ let currentFilter = 'todas';
 let activeTab = 'comandas';
 let selectedMenuCategory = 'todos';
 let autoRefreshTimer = null;
+let uploadedImageDataUrl = '';
 
 function escapeHtml(value) {
   return String(value === null || value === undefined ? '' : value)
@@ -291,6 +292,64 @@ function renderThumbMarkup(imageUrl, categoryCode, altText) {
   return fallbackHtml;
 }
 
+function compressImageFileToDataUrl(file, maxSize = 400, quality = 0.8) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('No se pudo leer el archivo de imagen'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('El archivo seleccionado no es una imagen válida'));
+      img.onload = () => {
+        let width = img.naturalWidth || img.width;
+        let height = img.naturalHeight || img.height;
+
+        if (width > maxSize || height > maxSize) {
+          if (width >= height) {
+            height = Math.round((height * maxSize) / width);
+            width = maxSize;
+          } else {
+            width = Math.round((width * maxSize) / height);
+            height = maxSize;
+          }
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, width);
+        canvas.height = Math.max(1, height);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        resolve(dataUrl);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function updateImageControlsVisibility(statusText = '') {
+  const clearBtn = document.getElementById('btn-clear-image');
+  const statusEl = document.getElementById('prod-image-file-status');
+  const urlInput = document.getElementById('prod-image-url');
+  const hasImage = Boolean(uploadedImageDataUrl || (urlInput && urlInput.value.trim()));
+
+  if (clearBtn) {
+    clearBtn.style.display = hasImage ? 'inline-flex' : 'none';
+  }
+  if (statusEl) {
+    if (statusText) {
+      statusEl.textContent = statusText;
+      statusEl.style.display = 'block';
+    } else {
+      statusEl.textContent = '';
+      statusEl.style.display = 'none';
+    }
+  }
+}
+
 function updateModalImagePreview() {
   const previewBox = document.getElementById('prod-image-preview');
   const urlInput = document.getElementById('prod-image-url');
@@ -298,7 +357,7 @@ function updateModalImagePreview() {
   const nameInput = document.getElementById('prod-name');
   if (!previewBox) return;
 
-  const url = urlInput ? urlInput.value.trim() : '';
+  const url = uploadedImageDataUrl || (urlInput ? urlInput.value.trim() : '');
   const catCode = getCategoryCodeById(catSelect ? catSelect.value : 1);
   const altText = nameInput ? nameInput.value.trim() : 'Vista previa';
 
@@ -659,14 +718,18 @@ function openNewProductModal() {
   const modal = document.getElementById('product-modal');
   const title = document.getElementById('modal-product-title');
   const form = document.getElementById('product-form');
+  const fileInput = document.getElementById('prod-image-file');
   if (!modal || !form) return;
 
   title.textContent = 'Agregar Producto al Catálogo';
   form.reset();
+  uploadedImageDataUrl = '';
+  if (fileInput) fileInput.value = '';
   document.getElementById('prod-id').value = '';
   document.getElementById('prod-image-url').value = '';
   document.getElementById('prod-especialidad').checked = false;
   document.getElementById('prod-disponible').checked = true;
+  updateImageControlsVisibility('');
   updateModalImagePreview();
   modal.classList.add('active');
 }
@@ -677,14 +740,26 @@ function openEditProductModal(productId) {
 
   const modal = document.getElementById('product-modal');
   const title = document.getElementById('modal-product-title');
+  const fileInput = document.getElementById('prod-image-file');
   if (!modal) return;
 
   title.textContent = 'Editar Producto';
+  if (fileInput) fileInput.value = '';
+  const rawImg = prod.imagen_url ? String(prod.imagen_url).trim() : '';
+  if (rawImg.startsWith('data:image/')) {
+    uploadedImageDataUrl = rawImg;
+    document.getElementById('prod-image-url').value = '';
+    updateImageControlsVisibility('Imagen local cargada');
+  } else {
+    uploadedImageDataUrl = '';
+    document.getElementById('prod-image-url').value = rawImg;
+    updateImageControlsVisibility('');
+  }
+
   document.getElementById('prod-id').value = prod.id;
   document.getElementById('prod-name').value = prod.nombre;
   document.getElementById('prod-category').value = prod.categoria_id || 1;
   document.getElementById('prod-price').value = prod.precio;
-  document.getElementById('prod-image-url').value = prod.imagen_url || '';
   document.getElementById('prod-desc').value = prod.descripcion || '';
   document.getElementById('prod-especialidad').checked = Boolean(prod.es_especialidad);
   document.getElementById('prod-disponible').checked = prod.disponible;
@@ -704,7 +779,7 @@ async function handleProductFormSubmit(e) {
   const nombre = document.getElementById('prod-name').value.trim();
   const categoria_id = parseInt(document.getElementById('prod-category').value, 10);
   const precio = parseFloat(document.getElementById('prod-price').value);
-  const imagen_url = document.getElementById('prod-image-url').value.trim();
+  const imagen_url = uploadedImageDataUrl || document.getElementById('prod-image-url').value.trim();
   const descripcion = document.getElementById('prod-desc').value.trim();
   const es_especialidad = document.getElementById('prod-especialidad').checked;
   const disponible = document.getElementById('prod-disponible').checked;
@@ -1066,9 +1141,58 @@ function setupVendorTabs() {
   }
 
   const prodImageInput = document.getElementById('prod-image-url');
+  const prodImageFile = document.getElementById('prod-image-file');
+  const btnSelectFile = document.getElementById('btn-select-image-file');
+  const btnClearImage = document.getElementById('btn-clear-image');
   const prodCatSelect = document.getElementById('prod-category');
+
+  if (btnSelectFile && prodImageFile) {
+    btnSelectFile.addEventListener('click', () => {
+      prodImageFile.click();
+    });
+  }
+
+  if (prodImageFile) {
+    prodImageFile.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Selecciona un archivo de imagen válido');
+        prodImageFile.value = '';
+        return;
+      }
+      try {
+        const compressed = await compressImageFileToDataUrl(file, 400, 0.8);
+        uploadedImageDataUrl = compressed;
+        if (prodImageInput) prodImageInput.value = '';
+        const approxKb = Math.max(1, Math.round((compressed.length * 3) / 4 / 1024));
+        updateImageControlsVisibility(`${file.name} (${approxKb} KB)`);
+        updateModalImagePreview();
+      } catch (err) {
+        showToast(err.message || 'No se pudo procesar la imagen');
+      }
+    });
+  }
+
+  if (btnClearImage) {
+    btnClearImage.addEventListener('click', () => {
+      uploadedImageDataUrl = '';
+      if (prodImageFile) prodImageFile.value = '';
+      if (prodImageInput) prodImageInput.value = '';
+      updateImageControlsVisibility('');
+      updateModalImagePreview();
+    });
+  }
+
   if (prodImageInput) {
-    prodImageInput.addEventListener('input', updateModalImagePreview);
+    prodImageInput.addEventListener('input', () => {
+      if (prodImageInput.value.trim()) {
+        uploadedImageDataUrl = '';
+        if (prodImageFile) prodImageFile.value = '';
+      }
+      updateImageControlsVisibility('');
+      updateModalImagePreview();
+    });
   }
   if (prodCatSelect) {
     prodCatSelect.addEventListener('change', updateModalImagePreview);

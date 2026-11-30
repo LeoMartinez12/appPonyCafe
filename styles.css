@@ -4198,3 +4198,52 @@ button:disabled {
   align-items: center;
   gap: 0.5rem;
 }
+
+.prod-file-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.btn-file-picker {
+  background-color: var(--emerald-700);
+  color: var(--white);
+  padding: 0.46rem 0.85rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.btn-file-picker:hover {
+  background-color: var(--emerald-800);
+  color: var(--white);
+}
+
+.btn-clear-img {
+  background-color: var(--stone-100);
+  color: var(--stone-700);
+  border: 1px solid var(--stone-300);
+  padding: 0.44rem 0.72rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-clear-img:hover {
+  background-color: #fee2e2;
+  border-color: #fecaca;
+  color: var(--red-700);
+}
+
+.prod-file-status {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--emerald-700);
+  font-variant-numeric: tabular-nums;
+}

@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS productos (
     precio NUMERIC(10, 2) NOT NULL CHECK (precio >= 0),
     disponible BOOLEAN DEFAULT TRUE,
     es_especialidad BOOLEAN DEFAULT FALSE,
-    imagen_url VARCHAR(255) DEFAULT NULL,
+    imagen_url TEXT DEFAULT NULL,
     creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -102,7 +102,8 @@ SELECT setval(pg_get_serial_sequence('cafeterias', 'id'), COALESCE((SELECT MAX(i
 
 ALTER TABLE productos ADD COLUMN IF NOT EXISTS cafeteria_id INTEGER REFERENCES cafeterias(id) ON DELETE CASCADE;
 ALTER TABLE productos ADD COLUMN IF NOT EXISTS es_especialidad BOOLEAN DEFAULT FALSE;
-ALTER TABLE productos ADD COLUMN IF NOT EXISTS imagen_url VARCHAR(255) DEFAULT NULL;
+ALTER TABLE productos ADD COLUMN IF NOT EXISTS imagen_url TEXT DEFAULT NULL;
+ALTER TABLE productos ALTER COLUMN imagen_url TYPE TEXT;
 UPDATE productos SET cafeteria_id = 1 WHERE cafeteria_id IS NULL;
 
 ALTER TABLE ordenes ADD COLUMN IF NOT EXISTS cafeteria_id INTEGER REFERENCES cafeterias(id) ON DELETE SET NULL;
