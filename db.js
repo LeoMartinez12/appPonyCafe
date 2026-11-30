@@ -399,17 +399,17 @@ async function initDb() {
     for (const prod of fallbackProducts) {
       await client.query(
         `INSERT INTO productos (cafeteria_id, categoria_id, nombre, descripcion, precio, disponible, es_especialidad, imagen_url)
-         SELECT $1, $2, $3, $4, $5, $6, $7, $8
+         SELECT $1::integer, $2::integer, $3::varchar, $4::text, $5::numeric, $6::boolean, $7::boolean, $8::varchar
          WHERE NOT EXISTS (
-           SELECT 1 FROM productos WHERE cafeteria_id = $1 AND LOWER(nombre) = LOWER($3)
+           SELECT 1 FROM productos WHERE cafeteria_id = $1::integer AND LOWER(nombre) = LOWER($3::varchar)
          )`,
         [prod.cafeteria_id, prod.categoria_id, prod.nombre, prod.descripcion, prod.precio, prod.disponible, prod.es_especialidad, prod.imagen_url]
       );
       await client.query(
         `UPDATE productos
-         SET imagen_url = COALESCE(NULLIF(TRIM(imagen_url), ''), $1),
-             es_especialidad = CASE WHEN es_especialidad IS TRUE THEN TRUE ELSE $2 END
-         WHERE cafeteria_id = $3 AND LOWER(nombre) = LOWER($4)`,
+         SET imagen_url = COALESCE(NULLIF(TRIM(imagen_url), ''), $1::varchar),
+             es_especialidad = CASE WHEN es_especialidad IS TRUE THEN TRUE ELSE $2::boolean END
+         WHERE cafeteria_id = $3::integer AND LOWER(nombre) = LOWER($4::text)`,
         [prod.imagen_url, prod.es_especialidad, prod.cafeteria_id, prod.nombre]
       );
     }
@@ -564,7 +564,7 @@ async function getProducts(cafeteriaId, category, search, all = false, onlySpeci
 
       if (search) {
         params.push(`%${search}%`);
-        query += ` AND (LOWER(p.nombre) LIKE LOWER($${params.length}) OR LOWER(p.descripcion) LIKE LOWER($${params.length}))`;
+        query += ` AND (LOWER(p.nombre) LIKE LOWER($${params.length}::text) OR LOWER(p.descripcion) LIKE LOWER($${params.length}::text))`;
       }
 
       query += ' ORDER BY COALESCE(p.es_especialidad, false) DESC, p.id ASC';
@@ -645,14 +645,14 @@ async function updateProduct(id, cafeteriaId, prod) {
   if (isConnected) {
     const res = await pool.query(
       `UPDATE productos
-       SET categoria_id = COALESCE($1, categoria_id),
-           nombre = COALESCE($2, nombre),
-           descripcion = COALESCE($3, descripcion),
-           precio = COALESCE($4, precio),
-           disponible = COALESCE($5, disponible),
-           es_especialidad = COALESCE($6, es_especialidad),
-           imagen_url = CASE WHEN $7::boolean THEN $8 ELSE imagen_url END
-       WHERE id = $9 AND cafeteria_id = $10
+       SET categoria_id = COALESCE($1::integer, categoria_id),
+           nombre = COALESCE($2::varchar, nombre),
+           descripcion = COALESCE($3::text, descripcion),
+           precio = COALESCE($4::numeric, precio),
+           disponible = COALESCE($5::boolean, disponible),
+           es_especialidad = COALESCE($6::boolean, es_especialidad),
+           imagen_url = CASE WHEN $7::boolean THEN $8::varchar ELSE imagen_url END
+       WHERE id = $9::integer AND cafeteria_id = $10::integer
        RETURNING id, cafeteria_id, categoria_id, nombre, descripcion, precio::float, disponible, es_especialidad, imagen_url`,
       [
         categoria_id !== undefined ? parseInt(categoria_id, 10) : null,
@@ -1576,7 +1576,7 @@ async function getOrderByFolio(folio) {
         FROM ordenes o
         LEFT JOIN cafeterias c ON o.cafeteria_id = c.id
         LEFT JOIN detalle_orden d ON o.id = d.orden_id
-        WHERE UPPER(o.folio) = UPPER($1) OR UPPER(o.numero_orden) = UPPER($1)
+        WHERE UPPER(o.folio) = UPPER($1::text) OR UPPER(o.numero_orden) = UPPER($1::text)
         GROUP BY o.id, c.nombre, c.codigo
         LIMIT 1
       `, [cleanFolio]);
